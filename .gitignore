@@ -221,3 +221,7 @@ __marimo__/
 
 data/*
 !data/papers.jsonl
+
+pick_pilot.py
+pilot.txt
+.venv/
