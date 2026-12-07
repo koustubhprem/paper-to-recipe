@@ -1,5 +1,7 @@
 import json
+import re
 import sqlite3
+import unicodedata
 from pathlib import Path
 
 from schema import PaperExtraction
@@ -7,6 +9,22 @@ from schema import PaperExtraction
 OUT_DIR = Path("data") / "extractions"
 PAPERS_FILE = Path("data") / "papers.jsonl"
 DB_PATH = Path("data") / "recipes.db"
+
+# ways gemini writes "no unit"; stored as NULL so they all match
+NO_UNIT = {"", "-", "_", "none", "n/a", "na", "dimensionless", "unitless", "unknown", "not stated", "not reported", "not given"}
+
+# spellings of the same unit, mapped to one form; only exact equivalents, no conversions
+UNIT_ALIASES = {
+    "Mpa": "MPa", "N/mm2": "MPa", "N mm−2": "MPa",
+    "um": "μm", "Um": "μm",
+    "1/mm": "mm−1", "A/mm": "mm−1", "A600/mm": "mm−1", "Abs/mm": "mm−1", "Abs600/mm": "mm−1",
+    "Abs600 mm−1": "mm−1", "A·mm−1": "mm−1", "A.mm−1": "mm−1", "A mm−1": "mm−1", "AU/mm": "mm−1",
+    "log (CFU/g)": "log CFU/g", "lg CFU/g": "log CFU/g", "lgCFU/g": "log CFU/g", "lg(CFU/g)": "log CFU/g",
+    "lg (CFU/g)": "log CFU/g", "Log10 CFU/g": "log CFU/g", "log10 cfu/g": "log CFU/g",
+    "log cfu/mL": "log CFU/mL", "Log CFU/mL": "log CFU/mL",
+    "wt %": "wt%", "days": "day", "deg.": "°",
+    "g cm−3": "g/cm3", "g·cm−3": "g/cm3", "g∙cm−3": "g/cm3", "g/cm−3": "g/cm3",
+}
 
 TABLES = """
 CREATE TABLE papers (
@@ -81,6 +99,7 @@ CREATE TABLE properties (
     std_dev REAL,
     n_samples INTEGER,
     unit TEXT,
+    unit_raw TEXT,
     test_standard TEXT,
     test_details TEXT,
     rh_pct REAL,
@@ -115,6 +134,30 @@ INSERT INTO search (pmcid, kind, text)
     SELECT pmcid, 'property', IFNULL(name_reported, '') || ' ' || IFNULL(value, '') || ' ' || IFNULL(unit, '') || ' ' || IFNULL(quote, '')
     FROM properties;
 """
+
+
+# units written as a table header ("WVP × 10^10"): the value was printed multiplied by 10^n,
+# so the unit is restated with the usual negative exponent; value unchanged, checked by hand
+UNIT_FIXES = {
+    ("PMC11083475", "1010 g·m/m2⋅Pa·s"): "× 10−10 g·m/m2⋅Pa·s",
+    ("PMC11511533", "× 1013 cm3∙m−1∙s−1∙Pa−1"): "× 10−13 cm3∙m−1∙s−1∙Pa−1",
+    ("PMC12733185", "× 1010 (g/s·m·Pa)"): "× 10−10 (g/s·m·Pa)",
+    ("PMC12733185", "× 109 (g/s·mm2)"): "× 10−9 (g/s·mm2)",
+    ("PMC6696009", "1010 g mm h−1 cm−1 Pa−1"): "× 10−10 g mm h−1 cm−1 Pa−1",
+    ("PMC9655154", "× 1010(g·m–1·s–1·Pa–1)"): "× 10−10 (g·m−1·s−1·Pa−1)",
+    ("PMC9655154", "× 109(g·m–1·s–1)"): "× 10−9 (g·m−1·s−1)",
+}
+
+def clean_unit(unit):
+    # one spelling per unit: unicode tidied, minus signs unified, placeholders to NULL
+    if unit is None:
+        return None
+    u = unicodedata.normalize("NFKC", unit).strip()
+    u = u.replace("^", "")
+    u = re.sub(r"[–-](?=\d)", "−", u)
+    if u.lower() in NO_UNIT:
+        return None
+    return UNIT_ALIASES.get(u, u)
 
 
 # paper details from the search step (title, journal, year...), keyed by pmcid
@@ -174,11 +217,11 @@ def insert_paper(conn, record, info):
     for prop in recipe.properties:
         conn.execute(
             """INSERT INTO properties (pmcid, name, name_reported, value, value_min, value_max, std_dev,
-                                       n_samples, unit, test_standard, test_details, rh_pct, temperature_c,
+                                       n_samples, unit, unit_raw, test_standard, test_details, rh_pct, temperature_c,
                                        section, table_label, quote)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (pmcid, prop.name, prop.name_reported, prop.value, prop.value_min, prop.value_max,
-             prop.std_dev, prop.n_samples, prop.unit, prop.test_standard, prop.test_details, prop.rh_pct,
+             prop.std_dev, prop.n_samples, UNIT_FIXES.get((pmcid, prop.unit), clean_unit(prop.unit)), prop.unit, prop.test_standard, prop.test_details, prop.rh_pct,
              prop.temperature_c, prop.source.section, prop.source.table_label, prop.source.quote),
         )
 
@@ -199,11 +242,15 @@ def main():
     conn.execute("PRAGMA foreign_keys = ON")
     conn.executescript(TABLES)
 
-    # one transaction: either every paper is loaded or none is
-    with conn:
-        for path in files:
+    # one transaction per paper: a bad file is rolled back and skipped, the rest still load
+    skipped = []
+    for path in files:
+        try:
             record = json.loads(path.read_text(encoding="utf-8"))
-            insert_paper(conn, record, info.get(record["pmcid"], {}))
+            with conn:
+                insert_paper(conn, record, info.get(record["pmcid"], {}))
+        except Exception as e:
+            skipped.append((path.stem, f"{type(e).__name__}: {str(e).splitlines()[0][:100]}"))
 
     # fill the search index from the tables just loaded
     conn.executescript(SEARCH)
@@ -212,6 +259,12 @@ def main():
         count = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         print(f"{table:<12} {count}")
     conn.close()
+
+    # list papers that could not be loaded, with the reason
+    if skipped:
+        print(f"\nskipped {len(skipped)} papers:")
+        for pmcid, reason in skipped:
+            print(f"  {pmcid}  {reason}")
     print(f"\nsaved {DB_PATH}")
 
 
