@@ -104,6 +104,7 @@ CREATE TABLE properties (
     test_details TEXT,
     rh_pct REAL,
     temperature_c REAL,
+    flag TEXT,
     section TEXT,
     table_label TEXT,
     quote TEXT
@@ -146,6 +147,11 @@ UNIT_FIXES = {
     ("PMC6696009", "1010 g mm h−1 cm−1 Pa−1"): "× 10−10 g mm h−1 cm−1 Pa−1",
     ("PMC9655154", "× 1010(g·m–1·s–1·Pa–1)"): "× 10−10 (g·m−1·s−1·Pa−1)",
     ("PMC9655154", "× 109(g·m–1·s–1)"): "× 10−9 (g·m−1·s−1)",
+}
+
+# values copied correctly from the paper but physically implausible; kept as written, marked for users
+FLAGGED = {
+    ("PMC9823535", "tensile_strength"): "398.64 MPa is implausible for an alginate film; likely a unit error in the paper",
 }
 
 def clean_unit(unit):
@@ -218,11 +224,11 @@ def insert_paper(conn, record, info):
         conn.execute(
             """INSERT INTO properties (pmcid, name, name_reported, value, value_min, value_max, std_dev,
                                        n_samples, unit, unit_raw, test_standard, test_details, rh_pct, temperature_c,
-                                       section, table_label, quote)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                                       flag, section, table_label, quote)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (pmcid, prop.name, prop.name_reported, prop.value, prop.value_min, prop.value_max,
              prop.std_dev, prop.n_samples, UNIT_FIXES.get((pmcid, prop.unit), clean_unit(prop.unit)), prop.unit, prop.test_standard, prop.test_details, prop.rh_pct,
-             prop.temperature_c, prop.source.section, prop.source.table_label, prop.source.quote),
+             prop.temperature_c, FLAGGED.get((pmcid, prop.name)), prop.source.section, prop.source.table_label, prop.source.quote),
         )
 
     for gap in recipe.gaps:

@@ -1,0 +1,189 @@
+import argparse
+import os
+import sqlite3
+from pathlib import Path
+from typing import Literal, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+from pydantic import BaseModel
+
+import rag
+import sql_query
+
+MAX_RETRIES = 1
+GRAPH_PNG = Path("docs") / "figures" / "agent_graph.png"
+
+ROUTE_INSTRUCTIONS = """Decide how to answer a question about bio-based film recipes.
+sql: the question ranks or compares films by a measured property (highest, lowest, strongest, best barrier, top 5).
+search: anything else, such as how to make a film, which films use an ingredient, or what a paper did."""
+
+
+class State(TypedDict, total=False):
+    question: str
+    route: str
+    context: str
+    papers: list[str]
+    answer: str
+    problems: list[str]
+    retries: int
+
+
+class Route(BaseModel):
+    route: Literal["sql", "search"]
+
+
+def connect():
+    conn = sqlite3.connect(rag.DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def route_node(state):
+    # skip the api when the route was given on the command line
+    if state.get("route"):
+        return {}
+    from dotenv import load_dotenv
+    from google import genai
+    from google.genai import types
+
+    load_dotenv()
+    client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=60_000))
+    reply = client.models.generate_content(
+        model=rag.MODEL,
+        contents=state["question"],
+        config=types.GenerateContentConfig(
+            system_instruction=ROUTE_INSTRUCTIONS,
+            response_mime_type="application/json",
+            response_schema=Route,
+        ),
+    )
+    return {"route": reply.parsed.route}
+
+
+def sql_node(state):
+    # ranked rows for the property, plus the full records of the top papers
+    conn = connect()
+    model_cls = sql_query.query_model(sql_query.property_names(conn))
+    q = sql_query.parse_question(state["question"], model_cls)
+    unit, rows, other_units, flagged = sql_query.run_query(conn, q)
+    if not rows:
+        conn.close()
+        return {"papers": []}
+
+    lines = [
+        f"Ranking by {q.order} {q.property} ({unit or 'no unit'}); {other_units} values in other units were not compared; "
+        f"{flagged} doubtful values were left out."
+    ]
+    for i, r in enumerate(rows, start=1):
+        std = f" ± {r['std_dev']:g}" if r["std_dev"] is not None else ""
+        lines.append(f"{i}. [{r['pmcid']}] {r['code']}: {r['value']:g}{std} {unit or ''} ({r['base_polymers']})")
+    papers = list(dict.fromkeys(r["pmcid"] for r in rows))
+    records = [rag.paper_record(conn, p) for p in papers[:3]]
+    conn.close()
+    return {"papers": papers, "context": "\n".join(lines) + "\n\n" + "\n\n".join(records)}
+
+
+def search_node(state):
+    # word search over the recipes, as in rag.py
+    conn = connect()
+    papers = rag.find_papers(conn, state["question"])
+    context = "\n\n".join(rag.paper_record(conn, p) for p in papers)
+    conn.close()
+    return {"route": "search", "papers": papers, "context": context}
+
+
+def answer_node(state):
+    # on a retry, the citation problems are passed back with the question
+    question = state["question"]
+    if state.get("problems"):
+        question += "\n\nYour previous answer had these problems; fix them: " + "; ".join(state["problems"])
+    return {"answer": rag.ask_gemini(question, state["context"])}
+
+
+def check_node(state):
+    problems = rag.check_citations(state["answer"], state["papers"])
+    retries = state.get("retries", 0) + (1 if problems else 0)
+    return {"problems": problems, "retries": retries}
+
+
+def after_route(state):
+    return state["route"]
+
+
+def after_sql(state):
+    # no rows for that property: fall back to word search
+    return "answer" if state.get("papers") else "search"
+
+
+def after_search(state):
+    return "answer" if state.get("papers") else END
+
+
+def after_check(state):
+    if state["problems"] and state["retries"] <= MAX_RETRIES:
+        return "answer"
+    return END
+
+
+def build_graph():
+    graph = StateGraph(State)
+    graph.add_node("route", route_node)
+    graph.add_node("sql", sql_node)
+    graph.add_node("search", search_node)
+    graph.add_node("answer", answer_node)
+    graph.add_node("check", check_node)
+
+    graph.add_edge(START, "route")
+    graph.add_conditional_edges("route", after_route, {"sql": "sql", "search": "search"})
+    graph.add_conditional_edges("sql", after_sql, {"answer": "answer", "search": "search"})
+    graph.add_conditional_edges("search", after_search, {"answer": "answer", END: END})
+    graph.add_edge("answer", "check")
+    graph.add_conditional_edges("check", after_check, {"answer": "answer", END: END})
+    return graph.compile()
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("question", nargs="?")
+    parser.add_argument("--route", choices=["sql", "search"], help="skip the routing call")
+    parser.add_argument("--graph", action="store_true", help="print the graph as mermaid and stop")
+    parser.add_argument("--png", action="store_true", help="save the graph as a png and stop")
+    args = parser.parse_args()
+
+    app = build_graph()
+    if args.graph:
+        print(app.get_graph().draw_mermaid())
+        return
+    if args.png:
+        # rendered by the mermaid.ink web service; only node names and edges are sent
+        GRAPH_PNG.parent.mkdir(parents=True, exist_ok=True)
+        GRAPH_PNG.write_bytes(app.get_graph().draw_mermaid_png())
+        print(f"saved {GRAPH_PNG}")
+        return
+    if not args.question:
+        parser.error("give a question")
+
+    state = {"question": args.question}
+    if args.route:
+        state["route"] = args.route
+    result = app.invoke(state)
+
+    if not result.get("answer"):
+        print("no matching papers")
+        return
+    print(f"route: {result['route']}\n")
+    print(result["answer"])
+
+    # sources and any citation problems left after the retry
+    conn = connect()
+    print("\nSources:")
+    for p in result["papers"]:
+        row = conn.execute("SELECT title, doi FROM papers WHERE pmcid = ?", (p,)).fetchone()
+        print(f"  {p}  {row['title']}  {row['doi'] or ''}")
+    conn.close()
+    for problem in result["problems"]:
+        print("WARN", problem)
+
+
+if __name__ == "__main__":
+    main()
