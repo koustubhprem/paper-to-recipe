@@ -19,6 +19,9 @@ After every fact, cite the paper it came from in square brackets, like [PMC81248
 If the records do not answer the question, say so. Do not use outside knowledge.
 Keep values and units exactly as they appear in the records."""
 
+RECIPE_NOTE = 'For each recipe, also say what the paper does not state, from its "Not stated in the paper" line.'
+RANKING_NOTE = "This is a ranking: list the films in the order given, with their base polymers and values."
+
 
 def fts_query(question):
     # keep meaningful words and search for any of them
@@ -104,7 +107,7 @@ def paper_record(conn, pmcid):
     return "\n".join(lines)
 
 
-def ask_gemini(question, context):
+def ask_gemini(question, context, note=""):
     # imported here so --context works without the api
     from dotenv import load_dotenv
     from google import genai
@@ -118,7 +121,7 @@ def ask_gemini(question, context):
     reply = client.models.generate_content(
         model=MODEL,
         contents=f"Question: {question}\n\nPaper records:\n\n{context}",
-        config=types.GenerateContentConfig(system_instruction=INSTRUCTIONS),
+        config=types.GenerateContentConfig(system_instruction=INSTRUCTIONS + (f"\n{note}" if note else "")),
     )
     return reply.text
 
@@ -151,7 +154,7 @@ def main():
         print(context)
         return
 
-    answer = ask_gemini(args.question, context)
+    answer = ask_gemini(args.question, context, RECIPE_NOTE)
     print(answer)
 
     # sources the answer can point to, then any citation problems

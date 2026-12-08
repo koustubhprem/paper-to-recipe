@@ -7,7 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 DB_PATH = Path("data") / "recipes.db"
-MODEL = "gemini-3.8-flash"
+MODEL = "gemini-3.1-flash-lite"
 
 INSTRUCTIONS = """Turn the question into a query over film properties.
 property: the measured property the question ranks by, chosen from the allowed names.

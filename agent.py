@@ -24,6 +24,7 @@ class State(TypedDict, total=False):
     context: str
     papers: list[str]
     answer: str
+    note: str
     problems: list[str]
     retries: int
 
@@ -80,8 +81,9 @@ def sql_node(state):
     papers = list(dict.fromkeys(r["pmcid"] for r in rows))
     records = [rag.paper_record(conn, p) for p in papers[:3]]
     conn.close()
-    return {"papers": papers, "context": "\n".join(lines) + "\n\n" + "\n\n".join(records)}
-
+    parts = [f"{n} {what}" for n, what in [(other_units, "values in other units"), (flagged, "doubtful values")] if n]
+    note = f"Compared in {unit or 'no unit'}" + (f"; {' and '.join(parts)} were left out." if parts else ".")
+    return {"papers": papers, "context": "\n".join(lines) + "\n\n" + "\n\n".join(records), "note": note}
 
 def search_node(state):
     # word search over the recipes, as in rag.py
@@ -93,11 +95,12 @@ def search_node(state):
 
 
 def answer_node(state):
-    # on a retry, the citation problems are passed back with the question
+    # each route gets its own extra instruction; on a retry, the citation problems are passed back
     question = state["question"]
     if state.get("problems"):
         question += "\n\nYour previous answer had these problems; fix them: " + "; ".join(state["problems"])
-    return {"answer": rag.ask_gemini(question, state["context"])}
+    note = rag.RANKING_NOTE if state["route"] == "sql" else rag.RECIPE_NOTE
+    return {"answer": rag.ask_gemini(question, state["context"], note)}
 
 
 def check_node(state):
@@ -173,11 +176,15 @@ def main():
         return
     print(f"route: {result['route']}\n")
     print(result["answer"])
+    # printed by code, so it always appears
+    if result.get("note"):
+        print(f"\nNote: {result['note']}")
 
-    # sources and any citation problems left after the retry
+    # sources the answer actually cites, then any citation problems left after the retry
+    cited = [p for p in result["papers"] if p in result["answer"]]
     conn = connect()
     print("\nSources:")
-    for p in result["papers"]:
+    for p in cited:
         row = conn.execute("SELECT title, doi FROM papers WHERE pmcid = ?", (p,)).fetchone()
         print(f"  {p}  {row['title']}  {row['doi'] or ''}")
     conn.close()
