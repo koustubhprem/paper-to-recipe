@@ -4,6 +4,7 @@ import sqlite3
 import unicodedata
 from pathlib import Path
 
+from chunks import add_chunks
 from schema import PaperExtraction
 
 OUT_DIR = Path("data") / "extractions"
@@ -124,7 +125,7 @@ SEARCH = """
 INSERT INTO search (pmcid, kind, text)
     SELECT pmcid, 'paper', IFNULL(title, '') || ' ' || IFNULL(intended_application, '') FROM papers;
 INSERT INTO search (pmcid, kind, text)
-    SELECT pmcid, 'recipe', code || ' ' || IFNULL(description, '') || ' ' || IFNULL(criterion, '') || ' ' || IFNULL(best_quote, '')
+    SELECT pmcid, 'recipe', code || ' ' || IFNULL(base_polymers, '') || ' ' || IFNULL(description, '') || ' ' || IFNULL(criterion, '') || ' ' || IFNULL(best_quote, '')
     FROM recipes;
 INSERT INTO search (pmcid, kind, text)
     SELECT pmcid, 'ingredient', IFNULL(name, '') || ' ' || IFNULL(role, '') || ' ' || IFNULL(feedstock, '') || ' ' || IFNULL(quote, '')
@@ -261,12 +262,19 @@ def main():
     # fill the search index from the tables just loaded
     conn.executescript(SEARCH)
 
-    for table in ["papers", "recipes", "ingredients", "steps", "properties", "gaps", "search"]:
+    # paper text, split into paragraphs and tables, for "why" questions
+    _, _, no_chunks = add_chunks(conn)
+
+    for table in ["papers", "recipes", "ingredients", "steps", "properties", "gaps", "search", "chunks"]:
         count = conn.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         print(f"{table:<12} {count}")
     conn.close()
 
-    # list papers that could not be loaded, with the reason
+    # papers without chunks, then papers that could not be loaded
+    if no_chunks:
+        print(f"\nno chunks for {len(no_chunks)} papers:")
+        for pmcid, reason in no_chunks:
+            print(f"  {pmcid}  {reason}")
     if skipped:
         print(f"\nskipped {len(skipped)} papers:")
         for pmcid, reason in skipped:

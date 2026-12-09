@@ -9,14 +9,17 @@ from pydantic import BaseModel
 
 import rag
 import sql_query
+import chunks
 
 MAX_RETRIES = 1
 GRAPH_PNG = Path("docs") / "figures" / "agent_graph.png"
 
 ROUTE_INSTRUCTIONS = """Decide how to answer a question about bio-based film recipes.
 sql: the question ranks or compares films by a measured property (highest, lowest, strongest, best barrier, top 5).
+explain: the question asks why or how something happens, such as the effect of an ingredient or the reason a property changes.
 search: anything else, such as how to make a film, which films use an ingredient, or what a paper did."""
 
+EXPLAIN_NOTE = "These are excerpts from the papers. Explain using them, say which paper each point comes from, and say so if the papers disagree."
 
 class State(TypedDict, total=False):
     question: str
@@ -30,7 +33,7 @@ class State(TypedDict, total=False):
 
 
 class Route(BaseModel):
-    route: Literal["sql", "search"]
+    route: Literal["sql", "explain", "search"]
 
 
 def connect():
@@ -93,13 +96,23 @@ def search_node(state):
     conn.close()
     return {"route": "search", "papers": papers, "context": context}
 
+def explain_node(state):
+    # paper text: the best-matching paragraphs and tables, at most two per paper
+    conn = connect()
+    rows = chunks.find_chunks(conn, state["question"])
+    conn.close()
+    if not rows:
+        return {"papers": []}
+    blocks = [f"[{pmcid}] {section} ({kind})\n{text}" for _, pmcid, section, kind, text in rows]
+    papers = list(dict.fromkeys(r[1] for r in rows))
+    return {"papers": papers, "context": "\n\n".join(blocks)}
 
 def answer_node(state):
     # each route gets its own extra instruction; on a retry, the citation problems are passed back
     question = state["question"]
     if state.get("problems"):
         question += "\n\nYour previous answer had these problems; fix them: " + "; ".join(state["problems"])
-    note = rag.RANKING_NOTE if state["route"] == "sql" else rag.RECIPE_NOTE
+    note = {"sql": rag.RANKING_NOTE, "explain": EXPLAIN_NOTE}.get(state["route"], rag.RECIPE_NOTE)
     return {"answer": rag.ask_gemini(question, state["context"], note)}
 
 
@@ -117,6 +130,9 @@ def after_sql(state):
     # no rows for that property: fall back to word search
     return "answer" if state.get("papers") else "search"
 
+def after_explain(state):
+    # no matching paper text: fall back to the recipe search
+    return "answer" if state.get("papers") else "search"
 
 def after_search(state):
     return "answer" if state.get("papers") else END
@@ -132,13 +148,15 @@ def build_graph():
     graph = StateGraph(State)
     graph.add_node("route", route_node)
     graph.add_node("sql", sql_node)
+    graph.add_node("explain", explain_node)
     graph.add_node("search", search_node)
     graph.add_node("answer", answer_node)
     graph.add_node("check", check_node)
 
     graph.add_edge(START, "route")
-    graph.add_conditional_edges("route", after_route, {"sql": "sql", "search": "search"})
+    graph.add_conditional_edges("route", after_route, {"sql": "sql", "explain": "explain", "search": "search"})
     graph.add_conditional_edges("sql", after_sql, {"answer": "answer", "search": "search"})
+    graph.add_conditional_edges("explain", after_explain, {"answer": "answer", "search": "search"})
     graph.add_conditional_edges("search", after_search, {"answer": "answer", END: END})
     graph.add_edge("answer", "check")
     graph.add_conditional_edges("check", after_check, {"answer": "answer", END: END})
@@ -148,7 +166,7 @@ def build_graph():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("question", nargs="?")
-    parser.add_argument("--route", choices=["sql", "search"], help="skip the routing call")
+    parser.add_argument("--route", choices=["sql", "explain", "search"], help="skip the routing call")
     parser.add_argument("--graph", action="store_true", help="print the graph as mermaid and stop")
     parser.add_argument("--png", action="store_true", help="save the graph as a png and stop")
     args = parser.parse_args()
