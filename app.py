@@ -90,7 +90,7 @@ def show_sources(pmcids):
 
 
 def ask_tab():
-    st.write("Ask about bio-based packaging films. Every fact in the answer cites its source paper.")
+    st.write("Ask about bio-based packaging films and their formulations. Every fact in the answer cites its source paper.")
 
     # example questions, one per row; clicking one fills the box
     st.session_state.setdefault("question", "")
@@ -210,8 +210,10 @@ def show_recipe(pmcid):
 
 
 def browse_tab():
-    st.write("Browse every extracted recipe. Filter, pick one, and see the full recipe with its source.")
-
+    st.write(
+        "Each row is the film formulation approach from a research paper, the one its authors found worked best. "
+        "Select a row to see what goes in it, how it is made and how it tested."
+    )
     # filters
     c1, c2 = st.columns(2)
     polymers = c1.multiselect("Base polymer", polymer_options())
@@ -220,8 +222,8 @@ def browse_tab():
     prop = c3.selectbox("Sort by property", ["(none)"] + property_options())
     order = c4.radio("Order", ["highest", "lowest"], horizontal=True, disabled=prop == "(none)")
 
-    sql = """SELECT r.pmcid, r.code AS film, r.base_polymers, pa.intended_application AS application,
-                    pa.year, pa.title
+    sql = """SELECT r.pmcid as pmcid, r.code AS `Film Name`, r.base_polymers as `Base Polymers`, pa.intended_application AS `Intended Application`,
+                    pa.year as `Published Year`, pa.title `Paper Title`
              FROM recipes r JOIN papers pa ON pa.pmcid = r.pmcid WHERE 1 = 1"""
     params = []
     for name in polymers:
@@ -262,20 +264,22 @@ def browse_tab():
 
 
 def main():
-    st.set_page_config(page_title="Paper to Recipe", page_icon="🧪", layout="wide")
+    st.set_page_config(page_title="Research Papers to ", page_icon="🧪", layout="wide")
     st.title("Paper to Recipe")
 
     key = secret("GEMINI_API_KEY")
     if key:
         os.environ["GEMINI_API_KEY"] = key
     if not ensure_db():
-        st.error("The recipe database is not available.")
+        st.error("The material database is not available.")
         return
 
     papers, recipes = query("SELECT COUNT(*) AS p, SUM(in_scope) AS r FROM papers")[0].values()
-    st.caption(f"{recipes} recipes extracted from {papers} open-access papers. Each value is quoted from its paper.")
-
-    ask, browse = st.tabs(["Ask", "Browse recipes"])
+    st.caption(
+        f"{recipes} various film formulation methods from {papers} open-access papers. "
+        "Formulation, method and test results for each film, every value quoted from its source paper."
+    )
+    ask, browse = st.tabs(["Ask", "Browse biodegradable film making processes"])
     with ask:
         ask_tab()
     with browse:
