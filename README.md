@@ -4,7 +4,7 @@ Turns open-access research papers on bio-based packaging films into structured, 
 
 ![Process Flow](docs/figures/how_it_works.png)
 
-**Status:** version 1. 300 papers read, &lt;N&gt; recipes extracted across starch, chitosan and alginate films.
+**Status:** version 1. 300 papers read, 257 recipes extracted across starch, chitosan and alginate films.
 
 ## What it does
 
