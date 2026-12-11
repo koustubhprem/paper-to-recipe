@@ -222,8 +222,8 @@ def browse_tab():
     prop = c3.selectbox("Sort by property", ["(none)"] + property_options())
     order = c4.radio("Order", ["highest", "lowest"], horizontal=True, disabled=prop == "(none)")
 
-    sql = """SELECT r.pmcid as pmcid, r.code AS `Film Name`, r.base_polymers as `Base Polymers`, pa.intended_application AS `Intended Application`,
-                    pa.year as `Published Year`, pa.title `Paper Title`
+    sql = """SELECT r.pmcid, r.code AS film, r.base_polymers, pa.intended_application AS application,
+                    pa.year, pa.title
              FROM recipes r JOIN papers pa ON pa.pmcid = r.pmcid WHERE 1 = 1"""
     params = []
     for name in polymers:
@@ -251,8 +251,20 @@ def browse_tab():
     st.caption(f"{len(rows)} recipes")
     if not rows:
         return
+    # display names only; the row data keeps the database names
+    labels = {
+        "pmcid": st.column_config.TextColumn("Paper ID"),
+        "film": st.column_config.TextColumn("Film name"),
+        "base_polymers": st.column_config.TextColumn("Base polymers"),
+        "application": st.column_config.TextColumn("Intended application"),
+        "year": st.column_config.NumberColumn("Published year", format="%d"),
+        "title": st.column_config.TextColumn("Paper title"),
+    }
+    if prop != "(none)":
+        labels[prop] = st.column_config.NumberColumn(prop.replace("_", " ").capitalize())
+        labels["unit"] = st.column_config.TextColumn("Unit")
     picked = st.dataframe(
-        rows, hide_index=True, width="stretch",
+        rows, hide_index=True, width="stretch", column_config=labels,
         on_select="rerun", selection_mode="single-row", key="browse_table",
     )
     selected = picked.selection.rows if picked else []
