@@ -6,6 +6,7 @@ Turns open-access research papers on bio-based packaging films into structured, 
 
 **Status:** version 1. 300 papers read, 257 recipes extracted across starch, chitosan and alginate films.
 
+
 ## What it does
 
 Each paper is reduced to one recipe: the film the authors present as their best, with
@@ -26,7 +27,15 @@ You can then ask questions such as:
 | Why does adding glycerol make films more flexible? | search over the papers' own text |
 | What materials does this cover? | the project description plus live figures from the database |
 
+## What it Looks like:
+Ask a question about starch, chitosan or alginate films and get an answer with its sources.
+![Main Screen](docs/figures/homepage.png)
+
+Browse every extracted recipe, filtered by base polymer and keyword, and sorted by a measured property.
+![Browse Recipes](docs/figures/browse_recipes.png)
+
 ## How it works
+![Architecture](docs/figures/architecture.png)
 
 ```
 PubMed Central XML
