@@ -225,3 +225,4 @@ data/*
 pick_pilot.py
 pilot.txt
 .venv/
+.vscode/

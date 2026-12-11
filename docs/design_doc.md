@@ -452,7 +452,8 @@ Common (e.g. potato starch + glycerol). Treated as useful: several labs measurin
 - random means some may be out of scope; those are labelled in_scope false with a reason, which tests that part too
 - one function, paper_as_text() in papers_text.py, produces the text I label from, the text the LLM will read, and the text quotes are checked against
 - validate_gold.py checks each label against the schema, the V1 rule, and that every quote exists in the paper
-- test papers are labelled entirely by hand; any LLM-assisted dev label is recorded in evals/gold/labelling-notes.md
+- every label is checked by hand against the paper; decisions are recorded in docs/labelling-notes.md
+
 
 V1 scope: one recipe per paper, the formulation the authors say performed best.
 - Labelling all formulations took 2-3 hours for the first paper (18 films, most values only in figures). One recipe per paper brings this to about 20-30 minutes.
