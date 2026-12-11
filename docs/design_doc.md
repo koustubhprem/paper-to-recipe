@@ -14,7 +14,7 @@ Two layers:
 - Extraction: papers to recipe records (ingredients, amounts, steps, properties, test conditions), every value linked to the exact text it came from.
 - Grounded RAG: answers questions from the records, cites them, and says "no data" when there is none.
 
-The system compares and retrieves what papers report. It does not generate new recipes or give formulation advice. Recipes are exported "as reported", in a format compatible with the Materiom Commons recipe structure, so they can be reproduced in a lab.
+The system compares and retrieves what papers report. It does not generate new recipes or give formulation advice.
 
 Why this framing: LLM assistants answering materials questions often cite the wrong paper, give different numbers to the same question, and return generic recipes. The weak point is the data the model works from, not the text generation. A sourced dataset fixes the cause.
 
@@ -27,7 +27,7 @@ Out of scope for the MVP:
 - composites, foams, boards, 3D-printed pastes
 - extruded, blown or moulded films
 - values only shown in figures
-- paywalled papers, scraping Materiom Commons
+- paywalled papers
 - generating or recommending new formulations
 
 ---
@@ -517,13 +517,11 @@ To report: papers by journal, year and family, plus these points.
 
 | Work | What it does | Gap |
 |---|---|---|
-| Materiom Commons | community recipe library with ingredients, method and properties | test method and source of property values not always recorded |
 | Future Materials Bank, Koynē, Biomaterials Library Lithuania | design-focused material libraries | little measured, sourced data |
 | Polymer Scholar (Georgia Tech, 2023) | ~300k polymer property records from abstracts | abstracts only; authors state processing and measurement conditions are not captured |
 | ChemDataExtractor (Cambridge) | auto-generated property databases | properties, not recipes; not bio-based films |
 | text-mined synthesis recipes (Berkeley/MIT) | recipes for inorganic materials | inorganic only |
 | Dagdelen et al. 2024 | LLM structured extraction for materials | general method, not a dataset for this domain |
-| Materiom AI | Gemini-based assistant with literature retrieval, on Materiom Commons | conversational guidance; this project focuses on a structured, sourced dataset with measured accuracy |
 
 I did not find an open tool that combines full-text recipe extraction, test conditions and per-value sources for bio-based films. Searched widely but not exhaustively, so I do not claim it is the first.
 
