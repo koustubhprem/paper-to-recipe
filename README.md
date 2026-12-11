@@ -6,6 +6,7 @@ Turns open-access research papers on bio-based packaging films into structured, 
 
 **Status:** version 1. 300 papers read, 257 recipes extracted across starch, chitosan and alginate films.
 
+**Live demo:** https://paper-to-recipe.streamlit.app
 
 ## What it does
 
