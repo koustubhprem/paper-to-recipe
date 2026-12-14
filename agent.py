@@ -13,13 +13,26 @@ import chunks
 
 MAX_RETRIES = 1
 GRAPH_PNG = Path("docs") / "figures" / "agent_graph.png"
+ABOUT_PATH = Path(__file__).parent / "docs" / "about.md"
+README_PATH = Path(__file__).parent / "README.md"
+MAX_ABOUT_CHARS = 20_000
 
 ROUTE_INSTRUCTIONS = """Decide how to answer a question about bio-based film recipes.
 sql: the question ranks or compares films by a measured property (highest, lowest, strongest, best barrier, top 5).
 explain: the question asks why or how something happens, such as the effect of an ingredient or the reason a property changes.
+about: the question is about this project or tool itself, such as what it covers, where the data comes from, how accurate it is, or who made it.
 search: anything else, such as how to make a film, which films use an ingredient, or what a paper did."""
 
 EXPLAIN_NOTE = "These are excerpts from the papers. Explain using them, say which paper each point comes from, and say so if the papers disagree."
+
+ABOUT_NOTE = """This question is about the project itself. Answer from the project description and the live figures only.
+Use plain language for a non-technical reader. Do not give install or command-line steps unless asked.
+No paper citations are needed. If the description does not answer the question, say so."""
+
+ABOUT_FALLBACK = "Paper to Recipe turns open-access research papers on bio-based packaging films into structured recipes and answers questions over them, citing each source paper."
+
+Route = Literal["sql", "explain", "about", "search"]
+
 
 class State(TypedDict, total=False):
     question: str
@@ -32,8 +45,8 @@ class State(TypedDict, total=False):
     retries: int
 
 
-class Route(BaseModel):
-    route: Literal["sql", "explain", "search"]
+class RouteChoice(BaseModel):
+    route: Route
 
 
 def connect():
@@ -50,7 +63,7 @@ def route_node(state):
     from google import genai
     from google.genai import types
 
-    load_dotenv()
+    load_dotenv(Path(__file__).parent / ".env")
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=60_000))
     reply = client.models.generate_content(
         model=rag.MODEL,
@@ -58,7 +71,7 @@ def route_node(state):
         config=types.GenerateContentConfig(
             system_instruction=ROUTE_INSTRUCTIONS,
             response_mime_type="application/json",
-            response_schema=Route,
+            response_schema=RouteChoice,
         ),
     )
     return {"route": reply.parsed.route}
@@ -88,6 +101,7 @@ def sql_node(state):
     note = f"Compared in {unit or 'no unit'}" + (f"; {' and '.join(parts)} were left out." if parts else ".")
     return {"papers": papers, "context": "\n".join(lines) + "\n\n" + "\n\n".join(records), "note": note}
 
+
 def search_node(state):
     # word search over the recipes, as in rag.py
     conn = connect()
@@ -95,6 +109,7 @@ def search_node(state):
     context = "\n\n".join(rag.paper_record(conn, p) for p in papers)
     conn.close()
     return {"route": "search", "papers": papers, "context": context}
+
 
 def explain_node(state):
     # paper text: the best-matching paragraphs and tables, at most two per paper
@@ -107,12 +122,46 @@ def explain_node(state):
     papers = list(dict.fromkeys(r[1] for r in rows))
     return {"papers": papers, "context": "\n\n".join(blocks)}
 
+
+def live_figures(conn):
+    # counts read from the database, so they stay right when the data changes
+    papers, recipes = conn.execute("SELECT COUNT(*), SUM(in_scope) FROM papers").fetchone()
+    first, last = conn.execute("SELECT MIN(year), MAX(year) FROM papers").fetchone()
+    families = conn.execute(
+        "SELECT family, COUNT(*) FROM papers WHERE in_scope = 1 GROUP BY family ORDER BY family"
+    ).fetchall()
+    props = conn.execute(
+        "SELECT name, COUNT(DISTINCT pmcid) AS n FROM properties WHERE name != 'other' GROUP BY name ORDER BY n DESC LIMIT 10"
+    ).fetchall()
+    lines = [
+        f"Papers read: {papers}. Recipes extracted: {recipes}. Publication years: {first} to {last}.",
+        "Recipes per family: " + ", ".join(f"{f} {n}" for f, n in families) + ".",
+        "Most measured properties (recipes with a value): " + ", ".join(f"{p['name']} {p['n']}" for p in props) + ".",
+    ]
+    return "\n".join(lines)
+
+
+def about_node(state):
+    # project description from about.md (README if missing) plus live figures
+    if ABOUT_PATH.exists():
+        description = ABOUT_PATH.read_text(encoding="utf-8")
+    elif README_PATH.exists():
+        description = README_PATH.read_text(encoding="utf-8")[:MAX_ABOUT_CHARS]
+    else:
+        description = ABOUT_FALLBACK
+    conn = connect()
+    figures = live_figures(conn)
+    conn.close()
+    context = f"Project description:\n{description}\n\nLive figures from the database:\n{figures}"
+    return {"papers": [], "context": context}
+
+
 def answer_node(state):
     # each route gets its own extra instruction; on a retry, the citation problems are passed back
     question = state["question"]
     if state.get("problems"):
         question += "\n\nYour previous answer had these problems; fix them: " + "; ".join(state["problems"])
-    note = {"sql": rag.RANKING_NOTE, "explain": EXPLAIN_NOTE}.get(state["route"], rag.RECIPE_NOTE)
+    note = {"sql": rag.RANKING_NOTE, "explain": EXPLAIN_NOTE, "about": ABOUT_NOTE}.get(state["route"], rag.RECIPE_NOTE)
     return {"answer": rag.ask_gemini(question, state["context"], note)}
 
 
@@ -130,12 +179,19 @@ def after_sql(state):
     # no rows for that property: fall back to word search
     return "answer" if state.get("papers") else "search"
 
+
 def after_explain(state):
     # no matching paper text: fall back to the recipe search
     return "answer" if state.get("papers") else "search"
 
+
 def after_search(state):
     return "answer" if state.get("papers") else END
+
+
+def after_answer(state):
+    # about answers cite no papers, so they skip the citation check
+    return END if state["route"] == "about" else "check"
 
 
 def after_check(state):
@@ -149,16 +205,20 @@ def build_graph():
     graph.add_node("route", route_node)
     graph.add_node("sql", sql_node)
     graph.add_node("explain", explain_node)
+    graph.add_node("about", about_node)
     graph.add_node("search", search_node)
     graph.add_node("answer", answer_node)
     graph.add_node("check", check_node)
 
     graph.add_edge(START, "route")
-    graph.add_conditional_edges("route", after_route, {"sql": "sql", "explain": "explain", "search": "search"})
+    graph.add_conditional_edges(
+        "route", after_route, {"sql": "sql", "explain": "explain", "about": "about", "search": "search"}
+    )
     graph.add_conditional_edges("sql", after_sql, {"answer": "answer", "search": "search"})
     graph.add_conditional_edges("explain", after_explain, {"answer": "answer", "search": "search"})
     graph.add_conditional_edges("search", after_search, {"answer": "answer", END: END})
-    graph.add_edge("answer", "check")
+    graph.add_edge("about", "answer")
+    graph.add_conditional_edges("answer", after_answer, {"check": "check", END: END})
     graph.add_conditional_edges("check", after_check, {"answer": "answer", END: END})
     return graph.compile()
 
@@ -166,7 +226,7 @@ def build_graph():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("question", nargs="?")
-    parser.add_argument("--route", choices=["sql", "explain", "search"], help="skip the routing call")
+    parser.add_argument("--route", choices=["sql", "explain", "about", "search"], help="skip the routing call")
     parser.add_argument("--graph", action="store_true", help="print the graph as mermaid and stop")
     parser.add_argument("--png", action="store_true", help="save the graph as a png and stop")
     args = parser.parse_args()
@@ -200,13 +260,14 @@ def main():
 
     # sources the answer actually cites, then any citation problems left after the retry
     cited = [p for p in result["papers"] if p in result["answer"]]
-    conn = connect()
-    print("\nSources:")
-    for p in cited:
-        row = conn.execute("SELECT title, doi FROM papers WHERE pmcid = ?", (p,)).fetchone()
-        print(f"  {p}  {row['title']}  {row['doi'] or ''}")
-    conn.close()
-    for problem in result["problems"]:
+    if cited:
+        conn = connect()
+        print("\nSources:")
+        for p in cited:
+            row = conn.execute("SELECT title, doi FROM papers WHERE pmcid = ?", (p,)).fetchone()
+            print(f"  {p}  {row['title']}  {row['doi'] or ''}")
+        conn.close()
+    for problem in result.get("problems", []):
         print("WARN", problem)
 
 
