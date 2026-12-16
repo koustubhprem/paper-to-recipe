@@ -6,10 +6,13 @@ from pathlib import Path
 
 from chunks import add_chunks
 from schema import PaperExtraction
+from units import convert, load_table, range_flag
+
 
 OUT_DIR = Path("data") / "extractions"
 PAPERS_FILE = Path("data") / "papers.jsonl"
 DB_PATH = Path("data") / "recipes.db"
+UNIT_TABLE = load_table()
 
 # ways gemini writes "no unit"; stored as NULL so they all match
 NO_UNIT = {"", "-", "_", "none", "n/a", "na", "dimensionless", "unitless", "unknown", "not stated", "not reported", "not given"}
@@ -25,6 +28,7 @@ UNIT_ALIASES = {
     "log cfu/mL": "log CFU/mL", "Log CFU/mL": "log CFU/mL",
     "wt %": "wt%", "days": "day", "deg.": "°",
     "g cm−3": "g/cm3", "g·cm−3": "g/cm3", "g∙cm−3": "g/cm3", "g/cm−3": "g/cm3",
+    "Ɵ": "°", "% w/w": "%",
 }
 
 TABLES = """
@@ -101,6 +105,9 @@ CREATE TABLE properties (
     n_samples INTEGER,
     unit TEXT,
     unit_raw TEXT,
+    value_std REAL,
+    std_dev_std REAL,
+    unit_std TEXT,
     test_standard TEXT,
     test_details TEXT,
     rh_pct REAL,
@@ -222,14 +229,23 @@ def insert_paper(conn, record, info):
         )
 
     for prop in recipe.properties:
+        # cleaned unit, then the value in the property's standard unit if the reviewed table says so
+        unit = UNIT_FIXES.get((pmcid, prop.unit), clean_unit(prop.unit))
+        factor, unit_std = convert(UNIT_TABLE, prop.name, unit)
+        value_std = prop.value * factor if factor is not None and prop.value is not None else None
+        std_std = prop.std_dev * factor if factor is not None and prop.std_dev is not None else None
+        # hand-written flag first, otherwise a flag when the converted value is implausible
+        flag = FLAGGED.get((pmcid, prop.name)) or range_flag(prop.name, value_std)
         conn.execute(
             """INSERT INTO properties (pmcid, name, name_reported, value, value_min, value_max, std_dev,
-                                       n_samples, unit, unit_raw, test_standard, test_details, rh_pct, temperature_c,
+                                       n_samples, unit, unit_raw, value_std, std_dev_std, unit_std,
+                                       test_standard, test_details, rh_pct, temperature_c,
                                        flag, section, table_label, quote)
-               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
             (pmcid, prop.name, prop.name_reported, prop.value, prop.value_min, prop.value_max,
-             prop.std_dev, prop.n_samples, UNIT_FIXES.get((pmcid, prop.unit), clean_unit(prop.unit)), prop.unit, prop.test_standard, prop.test_details, prop.rh_pct,
-             prop.temperature_c, FLAGGED.get((pmcid, prop.name)), prop.source.section, prop.source.table_label, prop.source.quote),
+             prop.std_dev, prop.n_samples, unit, prop.unit, value_std, std_std, unit_std,
+             prop.test_standard, prop.test_details, prop.rh_pct, prop.temperature_c,
+             flag, prop.source.section, prop.source.table_label, prop.source.quote),
         )
 
     for gap in recipe.gaps:

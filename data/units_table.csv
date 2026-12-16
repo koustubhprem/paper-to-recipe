@@ -1,0 +1,139 @@
+﻿property,unit,values,min,max,example_pmcid,factor,target,min_std,max_std,decision,note
+elongation_at_break,%,174,0.036,636.0,PMC10007391,1,%,0.036,636,convert,some values outside the usual range; flagged one by one
+elongation_at_break,mm,1,64.89,64.89,PMC9573402,,,,,skip,not a recognised unit for this property
+elongation_at_break,,1,24.51,24.51,PMC13079059,,,,,skip,not a recognised unit for this property
+tensile_strength,MPa,185,0.028,398.64,PMC10007391,1,MPa,0.028,398.6,convert,some values outside the usual range; flagged one by one
+tensile_strength,kN/m,2,0.43,2.25,PMC10458738,,,,,skip,not a recognised unit for this property
+tensile_strength,×105 Pa,1,14.66,14.66,PMC12191963,0.1,MPa,1.466,1.466,convert,
+tensile_strength,kg/cm2,1,0.1427,0.1427,PMC10497475,0.0980665,MPa,0.01399,0.01399,convert,
+tensile_strength,kPa,1,152.0,152.0,PMC12732815,0.001,MPa,0.152,0.152,convert,
+tensile_strength,N,1,46.12,46.12,PMC9965157,,,,,skip,not a recognised unit for this property
+tensile_strength,KN/m,1,1.81,1.81,PMC8876320,,,,,skip,not a recognised unit for this property
+tensile_strength,,1,19.87,19.87,PMC13079059,,,,,skip,not a recognised unit for this property
+thickness,mm,110,0.0059,3.5,PMC10007391,1,mm,0.0059,3.5,convert,
+thickness,μm,57,0.04,632.7,PMC10252690,0.001,mm,4e-05,0.6327,convert,some values outside the usual range; flagged one by one
+thickness,× 10−2 mm,3,2.59,3.37,PMC11173141,0.01,mm,0.0259,0.0337,convert,
+thickness,,2,0.13,192.0,PMC10379064,,,,,skip,not a recognised unit for this property
+thickness,μM,1,100.0,100.0,PMC11717021,0.001,mm,0.1,0.1,convert,
+thickness,μ m,1,81.7,81.7,PMC9115559,0.001,mm,0.0817,0.0817,convert,
+thickness,× 10−3 m,1,1.3,1.3,PMC11428693,1,mm,1.3,1.3,convert,
+thickness,cm,1,0.1,0.1,PMC13613905,10,mm,1,1,convert,
+water_vapour_permeability,× 10−11 g (m·s·Pa)−1,4,10.08,13.8,PMC7062101,0.1,× 10−10 g/(m·s·Pa),1.008,1.38,convert,
+water_vapour_permeability,×10−12 g·cm/cm2·s·Pa,3,0.333,1.27,PMC10007391,1,× 10−10 g/(m·s·Pa),0.333,1.27,convert,
+water_vapour_permeability,g·mm/m2·h·kPa,2,0.0176,0.325,PMC9032248,2.77778,× 10−10 g/(m·s·Pa),0.04889,0.9028,convert,
+water_vapour_permeability,g mm/m2 day kPa,2,0.45,0.47,PMC10767100,0.115741,× 10−10 g/(m·s·Pa),0.05208,0.0544,convert,
+water_vapour_permeability,g mm/kPa h m2,2,0.4,2.74,PMC11991332,2.77778,× 10−10 g/(m·s·Pa),1.111,7.611,convert,
+water_vapour_permeability,∙10−10 g m−1 s−1 Pa−1,1,3.23,3.23,PMC13209360,1,× 10−10 g/(m·s·Pa),3.23,3.23,convert,
+water_vapour_permeability,×10−9 g·m/m2·Pa·s,1,0.71,0.71,PMC9181465,10,× 10−10 g/(m·s·Pa),7.1,7.1,convert,
+water_vapour_permeability,×10−7 g m−1 h−1 Pa−1,1,4.67,4.67,PMC8620354,0.277778,× 10−10 g/(m·s·Pa),1.297,1.297,convert,
+water_vapour_permeability,×10−5 g·cm/cm2·Kpa·h,1,0.82,0.82,PMC10815861,2.77778,× 10−10 g/(m·s·Pa),2.278,2.278,convert,
+water_vapour_permeability,×10−16 kg Pa−1 s−1 m−1,1,0.514,0.514,PMC5920418,0.001,× 10−10 g/(m·s·Pa),0.000514,0.000514,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,×10−14 kg·m/Pa·m2·s,1,5.86,5.86,PMC6403806,0.1,× 10−10 g/(m·s·Pa),0.586,0.586,convert,
+water_vapour_permeability,×10−13 g/(m·s·Pa),1,2.25,2.25,PMC12896876,0.001,× 10−10 g/(m·s·Pa),0.00225,0.00225,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,×10−12G cm/cm2 s Pa,1,1.1,1.1,PMC9500894,1,× 10−10 g/(m·s·Pa),1.1,1.1,convert,
+water_vapour_permeability,×10−11gm−1s−1Pa−1,1,4.6,4.6,PMC6915576,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,×10−11g/m s Pa,1,3.02,3.02,PMC6769863,0.1,× 10−10 g/(m·s·Pa),0.302,0.302,convert,
+water_vapour_permeability,×10−11 mol·m·m−2 s−1 Pa,1,2.06,2.06,PMC7281565,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,×10−11 mol·m/m2sPa,1,3.84,3.84,PMC10059779,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,×10−11 g·Pa−1·s−1 cm−1,1,0.75,0.75,PMC6766187,10,× 10−10 g/(m·s·Pa),7.5,7.5,convert,
+water_vapour_permeability,×10−11 g/m·s·Pa,1,5.222,5.222,PMC8700884,0.1,× 10−10 g/(m·s·Pa),0.5222,0.5222,convert,
+water_vapour_permeability,×10−11 g × m/kPa × m2 × h,1,1.15,1.15,PMC9143397,2.77778e-08,× 10−10 g/(m·s·Pa),3.194e-08,3.194e-08,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,×10−11 g m−1 s−1 Pa−1,1,6.09,6.09,PMC13605880,0.1,× 10−10 g/(m·s·Pa),0.609,0.609,convert,
+water_vapour_permeability,×10−10 g·cm·cm−2·s−1·mmHg−1,1,2.17,2.17,PMC6266831,0.750064,× 10−10 g/(m·s·Pa),1.628,1.628,convert,
+water_vapour_permeability,×10−10 g/m·s·Pa,1,0.8,0.8,PMC10778247,1,× 10−10 g/(m·s·Pa),0.8,0.8,convert,
+water_vapour_permeability,×10−10 g m/m2 s Pa,1,2.22,2.22,PMC9699012,1,× 10−10 g/(m·s·Pa),2.22,2.22,convert,
+water_vapour_permeability,×10−10 g Pa−1m−1s−1,1,4.026,4.026,PMC10563753,1,× 10−10 g/(m·s·Pa),4.026,4.026,convert,
+water_vapour_permeability,× 10−9 g s−1 m−1 Pa−1,1,1.1,1.1,PMC7240547,10,× 10−10 g/(m·s·Pa),11,11,convert,
+water_vapour_permeability,× 10−8(gH2O.mm/m2.h.kPa),1,0.68,0.68,PMC4174503,2.77778e-08,× 10−10 g/(m·s·Pa),1.889e-08,1.889e-08,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,× 10−8 g mm/Pa s m2,1,9.46,9.46,PMC11335680,0.1,× 10−10 g/(m·s·Pa),0.946,0.946,convert,
+water_vapour_permeability,× 10−7 g·m/(m2·s·Pa),1,2.5,2.5,PMC12907725,1000,× 10−10 g/(m·s·Pa),2500,2500,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,× 10−7 g·Pa−1·h−1·m−1,1,6.0,6.0,PMC10379345,0.277778,× 10−10 g/(m·s·Pa),1.667,1.667,convert,
+water_vapour_permeability,× 10−7 gs−1m−1Pa−1,1,2.73,2.73,PMC11717021,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,× 10−7 g/kPa.h.m,1,3.002,3.002,PMC9736536,0.000277778,× 10−10 g/(m·s·Pa),0.0008339,0.0008339,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,× 10−6 g/m/h/Pa,1,0.54,0.54,PMC9561993,2.77778,× 10−10 g/(m·s·Pa),1.5,1.5,convert,
+water_vapour_permeability,× 10−6 g m−1 h−1 Pa−1,1,0.47,0.47,PMC13029892,2.77778,× 10−10 g/(m·s·Pa),1.306,1.306,convert,
+water_vapour_permeability,× 10−4 Kg m Pa−1 s−1 m−2,1,15.0,15.0,PMC7555094,1e+09,× 10−10 g/(m·s·Pa),1.5e+10,1.5e+10,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,× 10−3 g·mm/h·m2Pa,1,6.13,6.13,PMC11397336,2.77778,× 10−10 g/(m·s·Pa),17.03,17.03,convert,
+water_vapour_permeability,× 10−14 g/h·m·Pa,1,2.0,2.0,PMC11428693,2.77778e-08,× 10−10 g/(m·s·Pa),5.556e-08,5.556e-08,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,× 10−13 kg·m·m−2·s−1·Pa−1,1,3.0,3.0,PMC13565157,1,× 10−10 g/(m·s·Pa),3,3,convert,
+water_vapour_permeability,× 10−12 g/m·s·Pa,1,3.9,3.9,PMC9455720,0.01,× 10−10 g/(m·s·Pa),0.039,0.039,convert,
+water_vapour_permeability,× 10−12 g m−1 s−1 Pa−1,1,1.05,1.05,PMC9503148,0.01,× 10−10 g/(m·s·Pa),0.0105,0.0105,convert,
+water_vapour_permeability,× 10−11(g m−1 s−1 Pa−1),1,3.49,3.49,PMC10670003,0.1,× 10−10 g/(m·s·Pa),0.349,0.349,convert,
+water_vapour_permeability,× 10−11 g∙m−1·s−1·Pa−1,1,4.58,4.58,PMC12072034,0.1,× 10−10 g/(m·s·Pa),0.458,0.458,convert,
+water_vapour_permeability,× 10−11 g·m−1·s−1·Pa−1,1,1.19,1.19,PMC13120555,0.1,× 10−10 g/(m·s·Pa),0.119,0.119,convert,
+water_vapour_permeability,× 10−11 g·m/m2·s·Pa,1,2.41,2.41,PMC12939825,0.1,× 10−10 g/(m·s·Pa),0.241,0.241,convert,
+water_vapour_permeability,× 10−11 gm−1s−1Pa−1,1,2.54,2.54,PMC7587557,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,× 10−11 g/m s Pa,1,5.6,5.6,PMC8659859,0.1,× 10−10 g/(m·s·Pa),0.56,0.56,convert,
+water_vapour_permeability,× 10−11 g · s−1 · m−1 · Pa−1,1,3.0,3.0,PMC13191819,0.1,× 10−10 g/(m·s·Pa),0.3,0.3,convert,
+water_vapour_permeability,× 10−11 g m−1 s−1 Pa−1,1,1.23,1.23,PMC12469715,0.1,× 10−10 g/(m·s·Pa),0.123,0.123,convert,
+water_vapour_permeability,× 10−10(g·m−1s−1Pa−1),1,4.84,4.84,PMC9183151,1,× 10−10 g/(m·s·Pa),4.84,4.84,convert,
+water_vapour_permeability,× 10−10 g·s−1·m−1·Pa−1,1,2.01,2.01,PMC7601507,1,× 10−10 g/(m·s·Pa),2.01,2.01,convert,
+water_vapour_permeability,× 10−10 g·m−1·s−1·Pa−1,1,2.15,2.15,PMC13306935,1,× 10−10 g/(m·s·Pa),2.15,2.15,convert,
+water_vapour_permeability,× 10−10 g·m−1s−1Pa−1,1,2.94,2.94,PMC12950570,1,× 10−10 g/(m·s·Pa),2.94,2.94,convert,
+water_vapour_permeability,× 10−10 g·m−1 s−1 Pa−1,1,1.33,1.33,PMC12567389,1,× 10−10 g/(m·s·Pa),1.33,1.33,convert,
+water_vapour_permeability,× 10−10 g·m/m2⋅Pa·s,1,1.25,1.25,PMC11083475,1,× 10−10 g/(m·s·Pa),1.25,1.25,convert,
+water_vapour_permeability,× 10−10 g·m/(m2·s·Pa),1,2.3,2.3,PMC13025144,1,× 10−10 g/(m·s·Pa),2.3,2.3,convert,
+water_vapour_permeability,× 10−10 g/msPa,1,2.96,2.96,PMC8020934,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,× 10−10 g m−1 s−1 pa−1,1,1.09,1.09,PMC10758806,1,× 10−10 g/(m·s·Pa),1.09,1.09,convert,
+water_vapour_permeability,× 10−10 g mm h−1 cm−1 Pa−1,1,7.9,7.9,PMC6696009,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,× 10−10 g m/(m2 s Pa),1,1.7,1.7,PMC10649233,1,× 10−10 g/(m·s·Pa),1.7,1.7,convert,
+water_vapour_permeability,× 10−10 (g·m−1·s−1·Pa−1),1,1.28,1.28,PMC9655154,1,× 10−10 g/(m·s·Pa),1.28,1.28,convert,
+water_vapour_permeability,× 10−10 (g/s·m·Pa),1,0.694,0.694,PMC12733185,1,× 10−10 g/(m·s·Pa),0.694,0.694,convert,
+water_vapour_permeability,× 106 g μm m−2 Day−1 Bar−1,1,1.75,1.75,PMC12608488,1.15741,× 10−10 g/(m·s·Pa),2.025,2.025,convert,
+water_vapour_permeability,·10−9 g·s−1·Pa−1·m−1,1,1.22,1.22,PMC11356815,10,× 10−10 g/(m·s·Pa),12.2,12.2,convert,
+water_vapour_permeability,·10−7 (g·mm)/(Pa·s·m2),1,0.91,0.91,PMC8990987,1,× 10−10 g/(m·s·Pa),0.91,0.91,convert,
+water_vapour_permeability,x 10 −11 gs−1m −1 Pa−1,1,4.86,4.86,PMC13079059,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,mg mm min−1 m−2 kPa−1,1,13.0,13.0,PMC11244412,0.166667,× 10−10 g/(m·s·Pa),2.167,2.167,convert,
+water_vapour_permeability,g∙mm∙m−2∙h−1∙KPa−1,1,4.1,4.1,PMC11511533,2.77778,× 10−10 g/(m·s·Pa),11.39,11.39,convert,
+water_vapour_permeability,g·mm·m−2·day−1·kPa−1,1,12.27,12.27,PMC12026295,0.115741,× 10−10 g/(m·s·Pa),1.42,1.42,convert,
+water_vapour_permeability,g·mm·m2/h·kPa,1,0.12,0.12,PMC11083998,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,g·mm/m2·kPa·h,1,14.24,14.24,PMC8876320,2.77778,× 10−10 g/(m·s·Pa),39.56,39.56,convert,
+water_vapour_permeability,g·mm/m2·Day·mmHg,1,0.1138,0.1138,PMC9965157,0.868129,× 10−10 g/(m·s·Pa),0.09879,0.09879,convert,
+water_vapour_permeability,g·mm/m2h kPa,1,0.258,0.258,PMC13295049,2.77778,× 10−10 g/(m·s·Pa),0.7167,0.7167,convert,
+water_vapour_permeability,g·mm/kPa·h·m2,1,1.29,1.29,PMC9739193,2.77778,× 10−10 g/(m·s·Pa),3.583,3.583,convert,
+water_vapour_permeability,g·mm/(m2·d·Pa) · 10−6,1,2.71,2.71,PMC10252690,0.000115741,× 10−10 g/(m·s·Pa),0.0003137,0.0003137,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,g·cm−1·s−1·Pa−1,1,14.93,14.93,PMC6479888,1e+12,× 10−10 g/(m·s·Pa),1.493e+13,1.493e+13,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,g·cm/cm2·s·pa,1,1.738,1.738,PMC9570126,1e+12,× 10−10 g/(m·s·Pa),1.738e+12,1.738e+12,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,g·cm/(cm2·s·Pa),1,0.24,0.24,PMC9573683,1e+12,× 10−10 g/(m·s·Pa),2.4e+11,2.4e+11,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,g·100 μm/(m2·d·hPa),1,103.0,103.0,PMC6617377,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,gmm/m2daykPa,1,5.57,5.57,PMC6780789,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,g/m2/day,1,154.21,154.21,PMC9269116,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,g/(m∙s∙Pa),1,1.39,1.39,PMC8348297,1e+10,× 10−10 g/(m·s·Pa),1.39e+10,1.39e+10,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,g/(m2·day),1,3122.959,3122.959,PMC8587553,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,g.μm/m2.d. kPa,1,44.0,44.0,PMC9834853,0.000115741,× 10−10 g/(m·s·Pa),0.005093,0.005093,convert,
+water_vapour_permeability,g.mm/m2·h·kPa,1,0.45,0.45,PMC9914035,2.77778,× 10−10 g/(m·s·Pa),1.25,1.25,convert,
+water_vapour_permeability,g.mm/m2.kPa.day,1,31.98,31.98,PMC11316066,0.115741,× 10−10 g/(m·s·Pa),3.701,3.701,convert,
+water_vapour_permeability,g.mm/(m2.day.mmHg),1,0.0035,0.0035,PMC10497475,0.868129,× 10−10 g/(m·s·Pa),0.003038,0.003038,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,g.mm.m−2.day−1.kPa−1,1,11.15,11.15,PMC11431149,0.115741,× 10−10 g/(m·s·Pa),1.291,1.291,convert,
+water_vapour_permeability,g.m/m2.h.mmHg,1,6.59,6.59,PMC9413046,20835.1,× 10−10 g/(m·s·Pa),1.373e+05,1.373e+05,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,g-mm/m2-h-kPa,1,1.13,1.13,PMC6270438,2.77778,× 10−10 g/(m·s·Pa),3.139,3.139,convert,
+water_vapour_permeability,g mm/kPah−1m−2,1,1.73,1.73,PMC7455931,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,g mm/kPa d m2,1,22.6,22.6,PMC7178003,0.115741,× 10−10 g/(m·s·Pa),2.616,2.616,convert,
+water_vapour_permeability,g mm/h kPa m2,1,5.73,5.73,PMC12658680,2.77778,× 10−10 g/(m·s·Pa),15.92,15.92,convert,
+water_vapour_permeability,g mm m−2h−1 KPa−1,1,0.0933,0.0933,PMC9720319,2.77778,× 10−10 g/(m·s·Pa),0.2592,0.2592,convert,
+water_vapour_permeability,g mm m−2 h−1 kPa−1,1,0.44,0.44,PMC11049105,2.77778,× 10−10 g/(m·s·Pa),1.222,1.222,convert,
+water_vapour_permeability,g mm m−2 day−1 kPa−1,1,5.29,5.29,PMC7423944,0.115741,× 10−10 g/(m·s·Pa),0.6123,0.6123,convert,
+water_vapour_permeability,g mm min−1 m−2 kPa−1,1,0.081,0.081,PMC9573434,166.667,× 10−10 g/(m·s·Pa),13.5,13.5,convert,
+water_vapour_permeability,10−9 g /m s Pa,1,2.85,2.85,PMC8537083,10,× 10−10 g/(m·s·Pa),28.5,28.5,convert,
+water_vapour_permeability,10−8 g/s·m·kPa,1,7.78,7.78,PMC12655613,0.1,× 10−10 g/(m·s·Pa),0.778,0.778,convert,
+water_vapour_permeability,10−8 g/m h Pa,1,1.19,1.19,PMC9573402,0.0277778,× 10−10 g/(m·s·Pa),0.03306,0.03306,convert,
+water_vapour_permeability,10−6g−1·m−1·s−1·kPa−1,1,1.3,1.3,PMC12732815,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,10−12 g·cm·cm−2·s−1·Pa−1,1,1.28,1.28,PMC6956194,1,× 10−10 g/(m·s·Pa),1.28,1.28,convert,
+water_vapour_permeability,10−11 g/(m s Pa),1,5.43,5.43,PMC11970456,0.1,× 10−10 g/(m·s·Pa),0.543,0.543,convert,
+water_vapour_permeability,10−11 g m−1 s−1 Pa−1,1,5.4,5.4,PMC13341072,0.1,× 10−10 g/(m·s·Pa),0.54,0.54,convert,
+water_vapour_permeability,10−11 (g m−1s−1 Pa−1),1,11.69,11.69,PMC10742916,0.1,× 10−10 g/(m·s·Pa),1.169,1.169,convert,
+water_vapour_permeability,10−10 g·m−1·h−1·Pa−1,1,4.89,4.89,PMC8997500,0.000277778,× 10−10 g/(m·s·Pa),0.001358,0.001358,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,10−10 g·mm·s−1 m−2 Pa−1,1,1.53,1.53,PMC9823313,0.001,× 10−10 g/(m·s·Pa),0.00153,0.00153,check,all values fall outside the usual range; unit may be wrong
+water_vapour_permeability,10−10 g/m s Pa,1,0.63,0.63,PMC9099942,1,× 10−10 g/(m·s·Pa),0.63,0.63,convert,
+water_vapour_permeability,10−10 g/Pa∙m∙s,1,3.043,3.043,PMC8309085,1,× 10−10 g/(m·s·Pa),3.043,3.043,convert,
+water_vapour_permeability,10−10 g/Pa·m·s,1,1.123,1.123,PMC6780724,1,× 10−10 g/(m·s·Pa),1.123,1.123,convert,
+water_vapour_permeability,10−10 g.(m.s.Pa)−1,1,29.12,29.12,PMC8467002,1,× 10−10 g/(m·s·Pa),29.12,29.12,convert,
+water_vapour_permeability,(g/msPa) × 10−9,1,1.8,1.8,PMC11764708,,,,,skip,not a recognised unit for this property
+water_vapour_permeability,(g*mm)/(m2*h*kPa),1,0.417,0.417,PMC10867510,2.77778,× 10−10 g/(m·s·Pa),1.158,1.158,convert,
+water_vapour_permeability,(g * mm)/(m2 * h * kPa),1,0.353,0.353,PMC10137728,2.77778,× 10−10 g/(m·s·Pa),0.9806,0.9806,convert,
+water_vapour_permeability,,1,3.41,3.41,PMC12249171,,,,,skip,not a recognised unit for this property
+youngs_modulus,MPa,68,0.023,5160.0,PMC10245066,1,MPa,0.023,5160,convert,
+youngs_modulus,MPa/%,2,0.95,6.6,PMC11644364,,,,,skip,not a recognised unit for this property
+youngs_modulus,GPa,2,0.53,3.4,PMC12226113,1000,MPa,530,3400,convert,
+youngs_modulus,kg/cm2,1,0.0031,0.0031,PMC10497475,0.0980665,MPa,0.000304,0.000304,check,all values fall outside the usual range; unit may be wrong
+youngs_modulus,Pa,1,18.0,18.0,PMC8659859,1e-06,MPa,1.8e-05,1.8e-05,check,all values fall outside the usual range; unit may be wrong

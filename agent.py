@@ -12,6 +12,7 @@ import sql_query
 import chunks
 
 MAX_RETRIES = 1
+COMPARE_TOP = 5
 GRAPH_PNG = Path("docs") / "figures" / "agent_graph.png"
 ABOUT_PATH = Path(__file__).parent / "docs" / "about.md"
 README_PATH = Path(__file__).parent / "README.md"
@@ -77,8 +78,39 @@ def route_node(state):
     return {"route": reply.parsed.route}
 
 
+def compare_table(conn, papers, codes):
+    # properties measured for at least two of the ranked films, each in its standard or most common unit
+    marks = ",".join("?" * len(papers))
+    rows = conn.execute(
+        f"""SELECT pmcid, name, COALESCE(value_std, value) AS value, COALESCE(unit_std, unit) AS unit, flag
+            FROM properties
+            WHERE pmcid IN ({marks}) AND value IS NOT NULL AND name != 'other'""",
+        papers,
+    ).fetchall()
+    by_name = {}
+    for r in rows:
+        by_name.setdefault(r["name"], []).append(r)
+
+    lines = ["Comparison table (- means not measured or in another unit):"]
+    lines.append(" | ".join(["property"] + [f"{codes[p]} [{p}]" for p in papers]))
+    for name, items in sorted(by_name.items()):
+        if len({r["pmcid"] for r in items}) < 2:
+            continue
+        units = [r["unit"] for r in items]
+        unit = max(set(units), key=units.count)
+        cells = []
+        for p in papers:
+            hit = next((r for r in items if r["pmcid"] == p and r["unit"] == unit), None)
+            if hit is None:
+                cells.append("-")
+            else:
+                cells.append(f"{hit['value']:g}" + (" (doubtful)" if hit["flag"] else ""))
+        lines.append(" | ".join([f"{name} ({unit or 'no unit'})"] + cells))
+    return "\n".join(lines)
+
+
 def sql_node(state):
-    # ranked rows for the property, plus the full records of the top papers
+    # ranked rows for the property, a comparison table, and the full records of the ranked papers
     conn = connect()
     model_cls = sql_query.query_model(sql_query.property_names(conn))
     q = sql_query.parse_question(state["question"], model_cls)
@@ -95,11 +127,19 @@ def sql_node(state):
         std = f" ± {r['std_dev']:g}" if r["std_dev"] is not None else ""
         lines.append(f"{i}. [{r['pmcid']}] {r['code']}: {r['value']:g}{std} {unit or ''} ({r['base_polymers']})")
     papers = list(dict.fromkeys(r["pmcid"] for r in rows))
-    records = [rag.paper_record(conn, p) for p in papers[:3]]
+    codes = {r["pmcid"]: r["code"] for r in rows}
+    top = papers[:COMPARE_TOP]
+    table = compare_table(conn, top, codes)
+    records = [rag.paper_record(conn, p) for p in top]
     conn.close()
+
+    # note printed by code: which property ranked the films and what was left out
     parts = [f"{n} {what}" for n, what in [(other_units, "values in other units"), (flagged, "doubtful values")] if n]
-    note = f"Compared in {unit or 'no unit'}" + (f"; {' and '.join(parts)} were left out." if parts else ".")
-    return {"papers": papers, "context": "\n".join(lines) + "\n\n" + "\n\n".join(records), "note": note}
+    note = f"Ranked by {q.property}, compared in {unit or 'no unit'}" + (f"; {' and '.join(parts)} were left out." if parts else ".")
+    if len(rows) < q.limit and other_units > len(rows):
+        note += f" Only {len(rows)} values share one unit; papers report {q.property} in many units, so most could not be ranked."
+    context = "\n".join(lines) + "\n\n" + table + "\n\n" + "\n\n".join(records)
+    return {"papers": papers, "context": context, "note": note}
 
 
 def search_node(state):

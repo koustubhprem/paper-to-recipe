@@ -11,8 +11,10 @@ MODEL = "gemini-3.1-flash-lite"
 
 INSTRUCTIONS = """Turn the question into a query over film properties.
 property: the measured property the question ranks by, chosen from the allowed names.
+If the question names no property (for example only "best", "top" or "strongest overall"), use tensile_strength.
 polymer: a base polymer the question asks about, in lower case, or null for all films.
-order: highest or lowest. For permeability, solubility or moisture, "best" means lowest.
+order: highest or lowest. For tensile strength, elongation and modulus, best means highest.
+For permeability, solubility, swelling or moisture, best means lowest.
 limit: how many films to return; 5 unless the question says otherwise."""
 
 
@@ -25,7 +27,7 @@ def property_names(conn):
 def query_model(names):
     # the allowed property names come from the db, so the model can only pick real ones
     class PropertyQuery(BaseModel):
-        property: Literal[tuple(names)]
+        property: Literal[tuple(names)]  # pyright: ignore[reportInvalidTypeForm]
         polymer: str | None = None
         order: Literal["highest", "lowest"]
         limit: int = Field(5, ge=1, le=20)
@@ -39,7 +41,7 @@ def parse_question(question, model_cls):
     from google import genai
     from google.genai import types
 
-    load_dotenv()
+    load_dotenv(Path(__file__).parent / ".env")
     client = genai.Client(
         api_key=os.environ["GEMINI_API_KEY"],
         http_options=types.HttpOptions(timeout=60_000),
@@ -63,34 +65,37 @@ def run_query(conn, q):
     if q.polymer:
         where += " AND LOWER(r.base_polymers) LIKE ?"
         params.append(f"%{q.polymer.lower()}%")
+    base = f"FROM properties p JOIN recipes r ON r.pmcid = p.pmcid WHERE {where}"
 
-    # compare only within the most common unit; other units are counted, not mixed in
-    units = conn.execute(
-        f"""SELECT p.unit, COUNT(*) FROM properties p JOIN recipes r ON r.pmcid = p.pmcid
-            WHERE {where} GROUP BY p.unit ORDER BY COUNT(*) DESC""",
-        params,
-    ).fetchall()
-    if not units:
-        return None, [], 0, 0
-    unit = units[0][0]
-    other_units = sum(n for u, n in units[1:])
+    # converted properties rank on the standard value; others within their most common unit
+    std_unit = conn.execute(f"SELECT p.unit_std {base} AND p.value_std IS NOT NULL LIMIT 1", params).fetchone()
+    if std_unit:
+        unit = std_unit[0]
+        value_col, std_col = "p.value_std", "p.std_dev_std"
+        unit_clause, unit_params = "p.value_std IS NOT NULL", []
+        other_units = conn.execute(f"SELECT COUNT(*) {base} AND p.value_std IS NULL", params).fetchone()[0]
+    else:
+        units = conn.execute(f"SELECT p.unit, COUNT(*) {base} GROUP BY p.unit ORDER BY COUNT(*) DESC", params).fetchall()
+        if not units:
+            return None, [], 0, 0
+        unit = units[0][0]
+        value_col, std_col = "p.value", "p.std_dev"
+        unit_clause = "p.unit IS NULL" if unit is None else "p.unit = ?"
+        unit_params = [] if unit is None else [unit]
+        other_units = sum(n for u, n in units[1:])
 
     # flagged values stay in the db but are left out of rankings
-    flagged = conn.execute(
-        f"SELECT COUNT(*) FROM properties p JOIN recipes r ON r.pmcid = p.pmcid WHERE {where} AND p.flag IS NOT NULL",
-        params,
-    ).fetchone()[0]
+    flagged = conn.execute(f"SELECT COUNT(*) {base} AND p.flag IS NOT NULL", params).fetchone()[0]
 
-    unit_clause = "p.unit IS NULL" if unit is None else "p.unit = ?"
-    unit_params = [] if unit is None else [unit]
     direction = "DESC" if q.order == "highest" else "ASC"
     rows = conn.execute(
-        f"""SELECT r.pmcid, r.code, r.base_polymers, p.name_reported, p.value, p.std_dev, p.test_details, pa.title
+        f"""SELECT r.pmcid, r.code, r.base_polymers, p.name_reported, {value_col} AS value, {std_col} AS std_dev,
+                   p.test_details, pa.title
             FROM properties p
             JOIN recipes r ON r.pmcid = p.pmcid
             JOIN papers pa ON pa.pmcid = p.pmcid
             WHERE {where} AND {unit_clause} AND p.flag IS NULL
-            ORDER BY p.value {direction}
+            ORDER BY {value_col} {direction}
             LIMIT ?""",
         params + unit_params + [q.limit],
     ).fetchall()
@@ -130,7 +135,7 @@ def main():
         print(f"{i}. {value}  {r['code']}  [{r['pmcid']}]  {r['base_polymers']}")
         print(f"   {r['title']}")
     if other_units:
-        print(f"\n{other_units} values in other units were not compared")
+        print(f"\n{other_units} values not converted to {unit} were left out")
     if flagged:
         print(f"{flagged} flagged values were left out (see properties.flag)")
     conn.close()

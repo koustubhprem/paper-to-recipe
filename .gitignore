@@ -226,3 +226,4 @@ pick_pilot.py
 pilot.txt
 .venv/
 .vscode/
+!data/units_table.csv
