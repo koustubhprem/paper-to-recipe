@@ -10,6 +10,7 @@ from pydantic import BaseModel
 import rag
 import sql_query
 import chunks
+import tracing
 
 MAX_RETRIES = 1
 COMPARE_TOP = 5
@@ -66,7 +67,8 @@ def route_node(state):
 
     load_dotenv(Path(__file__).parent / ".env")
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"], http_options=types.HttpOptions(timeout=60_000))
-    reply = client.models.generate_content(
+    reply = tracing.generate(
+        client, "route",
         model=rag.MODEL,
         contents=state["question"],
         config=types.GenerateContentConfig(
@@ -287,7 +289,10 @@ def main():
     state = {"question": args.question}
     if args.route:
         state["route"] = args.route
-    result = app.invoke(state)
+    with tracing.question(args.question) as span:
+        result = app.invoke(state)
+        tracing.record(span, result)
+    tracing.flush()
 
     if not result.get("answer"):
         print("no matching papers")

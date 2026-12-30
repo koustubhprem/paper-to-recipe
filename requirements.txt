@@ -19,6 +19,8 @@ attrs==26.1.0
     # via
     #   jsonschema
     #   referencing
+backoff==2.2.1
+    # via langfuse
 certifi==2026.10.19
     # via
     #   httpcore
@@ -61,6 +63,8 @@ google-auth==2.62.2
     #   paper-to-recipe
 google-genai==3.3.0
     # via paper-to-recipe
+googleapis-common-protos==1.76.0
+    # via opentelemetry-exporter-otlp-proto-http
 h11==0.16.0
     # via
     #   httpcore
@@ -76,6 +80,7 @@ httpcore2==2.16.0
 httpx==0.29.0
     # via
     #   langchain-core
+    #   langfuse
     #   langgraph-sdk
 httpx2==2.16.0
     # via
@@ -121,6 +126,8 @@ langchain-protocol==0.0.22
     # via
     #   langchain-core
     #   langgraph-sdk
+langfuse==5.4.0
+    # via paper-to-recipe
 langgraph==1.2.25
     # via paper-to-recipe
 langgraph-checkpoint==4.3.2
@@ -145,6 +152,32 @@ numpy==2.5.5
     #   streamlit
 openpyxl==3.1.5
     # via paper-to-recipe
+opentelemetry-api==1.46.2
+    # via
+    #   langfuse
+    #   opentelemetry-exporter-http-transport
+    #   opentelemetry-exporter-otlp-proto-http
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
+opentelemetry-exporter-http-transport==0.67b2
+    # via opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp-common==0.67b2
+    # via opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp-proto-common==1.46.2
+    # via opentelemetry-exporter-otlp-proto-http
+opentelemetry-exporter-otlp-proto-http==1.46.2
+    # via langfuse
+opentelemetry-proto==1.46.2
+    # via
+    #   opentelemetry-exporter-otlp-proto-common
+    #   opentelemetry-exporter-otlp-proto-http
+opentelemetry-sdk==1.46.2
+    # via
+    #   langfuse
+    #   opentelemetry-exporter-otlp-common
+    #   opentelemetry-exporter-otlp-proto-http
+opentelemetry-semantic-conventions==0.67b2
+    # via opentelemetry-sdk
 orjson==3.13.0
     # via
     #   langgraph-sdk
@@ -155,6 +188,7 @@ packaging==26.3
     # via
     #   altair
     #   langchain-core
+    #   langfuse
     #   langsmith
     #   paper-to-recipe
     #   pytest
@@ -170,7 +204,10 @@ pluggy==1.7.0
     #   paper-to-recipe
     #   pytest
 protobuf==7.36.2
-    # via streamlit
+    # via
+    #   googleapis-common-protos
+    #   opentelemetry-proto
+    #   streamlit
 pyarrow==26.0.1
     # via streamlit
 pyasn1==0.6.5
@@ -189,6 +226,7 @@ pydantic==2.14.1
     # via
     #   google-genai
     #   langchain-core
+    #   langfuse
     #   langgraph
     #   langsmith
     #   paper-to-recipe
@@ -223,6 +261,8 @@ requests==2.34.2
     #   google-auth
     #   google-genai
     #   langsmith
+    #   opentelemetry-exporter-http-transport
+    #   opentelemetry-exporter-otlp-proto-http
     #   paper-to-recipe
     #   requests-toolbelt
     #   streamlit
@@ -258,7 +298,12 @@ typing-extensions==4.16.0
     #   google-genai
     #   langchain-core
     #   langchain-protocol
+    #   langfuse
     #   langsmith
+    #   opentelemetry-api
+    #   opentelemetry-exporter-otlp-proto-http
+    #   opentelemetry-sdk
+    #   opentelemetry-semantic-conventions
     #   paper-to-recipe
     #   pydantic
     #   pydantic-core
@@ -292,6 +337,8 @@ websockets==17.4
     #   langsmith
     #   paper-to-recipe
     #   streamlit
+wrapt==2.5.2
+    # via langfuse
 xxhash==4.1.0
     # via
     #   langgraph

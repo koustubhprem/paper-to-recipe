@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 load_dotenv(Path(__file__).parent / ".env")
 
 import agent
+import tracing
 
 QUESTIONS = Path("evals") / "questions.jsonl"
 RUNS = Path("evals") / "runs"
@@ -123,10 +124,12 @@ def main():
     # run each question; an error is recorded, not fatal
     for i, q in enumerate(questions, 1):
         start = time.time()
-        try:
-            result = graph.invoke({"question": q["question"]})
-        except Exception as e:
-            result = {"answer": "", "route": None, "papers": [], "problems": [f"{type(e).__name__}: {e}"]}
+        with tracing.question(q["question"], session_id=f"eval-{out.stem}", tags=("eval", q["id"])) as span:
+            try:
+                result = graph.invoke({"question": q["question"]})
+            except Exception as e:
+                result = {"answer": "", "route": None, "papers": [], "problems": [f"{type(e).__name__}: {e}"]}
+            tracing.record(span, result)
         row = score(q, result, time.time() - start)
         rows.append(row)
         with out.open("a", encoding="utf-8") as f:
@@ -138,6 +141,7 @@ def main():
         if i < len(questions):
             time.sleep(args.pause)
 
+    tracing.flush()
     summary(rows)
     print(f"\nSaved {len(rows)} results to {out}")
 

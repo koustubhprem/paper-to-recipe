@@ -2,6 +2,7 @@ import json
 import os
 import sqlite3
 import urllib.request
+import uuid
 from datetime import date
 from pathlib import Path
 
@@ -54,11 +55,14 @@ def count_use():
 
 
 @st.cache_data(ttl=24 * 3600, show_spinner=False)
-def answer(question):
-    # cached, so a repeated question costs nothing
+def answer(question, _session=None):
+    # cached, so a repeated question costs nothing; _session is not part of the cache key
     import agent
+    import tracing
 
-    result = agent.build_graph().invoke({"question": question})
+    with tracing.question(question, session_id=_session, tags=("app",)) as span:
+        result = agent.build_graph().invoke({"question": question})
+        tracing.record(span, result)
     cited = [p for p in result.get("papers", []) if p in result.get("answer", "")]
     return {
         "route": result.get("route"),
@@ -100,6 +104,8 @@ def ask_tab():
             st.session_state.question = example
 
     question = st.text_input("Your question", key="question")
+    st.caption("Questions and answers are logged anonymously to improve the tool. Please don't enter personal information.")
+    st.session_state.setdefault("session_id", uuid.uuid4().hex)
     asked = st.session_state.setdefault("asked", 0)
 
     if not st.button("Ask", type="primary") or not question.strip():
@@ -115,7 +121,7 @@ def ask_tab():
 
     with st.spinner("Searching the recipes and writing an answer..."):
         try:
-            result = answer(question.strip())
+            result = answer(question.strip(), _session=st.session_state.session_id)
         except Exception as e:
             st.warning("The language model is busy or unavailable, so here are the matching recipes without a written answer.")
             st.caption(f"{type(e).__name__}")

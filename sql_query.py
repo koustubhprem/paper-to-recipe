@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+import tracing
+
 DB_PATH = Path("data") / "recipes.db"
 MODEL = "gemini-3.1-flash-lite"
 
@@ -46,7 +48,8 @@ def parse_question(question, model_cls):
         api_key=os.environ["GEMINI_API_KEY"],
         http_options=types.HttpOptions(timeout=60_000),
     )
-    reply = client.models.generate_content(
+    reply = tracing.generate(
+        client, "sql_form",
         model=MODEL,
         contents=question,
         config=types.GenerateContentConfig(

@@ -4,6 +4,8 @@ import re
 import sqlite3
 from pathlib import Path
 
+import tracing
+
 DB_PATH = Path("data") / "recipes.db"
 MODEL = "gemini-3.1-flash-lite"
 TOP_PAPERS = 5
@@ -118,7 +120,8 @@ def ask_gemini(question, context, note=""):
         api_key=os.environ["GEMINI_API_KEY"],
         http_options=types.HttpOptions(timeout=120_000),
     )
-    reply = client.models.generate_content(
+    reply = tracing.generate(
+        client, "answer",
         model=MODEL,
         contents=f"Question: {question}\n\nPaper records:\n\n{context}",
         config=types.GenerateContentConfig(system_instruction=INSTRUCTIONS + (f"\n{note}" if note else "")),
