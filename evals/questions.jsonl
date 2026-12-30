@@ -1,0 +1,39 @@
+{"id": "q01", "question": "Which chitosan film has the highest tensile strength?", "group": "ranking", "route": "sql", "answerable": true, "papers": ["PMC8700973", "PMC9181465", "PMC6479888"], "facts": ["97.1"]}
+{"id": "q02", "question": "Which starch film stretches the most before breaking?", "group": "ranking", "route": "sql", "answerable": true, "papers": ["PMC6960636", "PMC11049105", "PMC10652363"], "facts": ["636"]}
+{"id": "q03", "question": "Which alginate film has the lowest water vapour permeability?", "group": "ranking", "route": "sql", "answerable": true, "papers": ["PMC9834853", "PMC9330497", "PMC13191819"], "facts": ["DPPE"]}
+{"id": "q04", "question": "Show the top 5 chitosan films by elongation at break.", "group": "ranking", "route": "sql", "answerable": true, "papers": ["PMC10652363", "PMC12251848", "PMC6479888"], "facts": ["220"]}
+{"id": "q05", "question": "Which films have the lowest water solubility?", "group": "ranking", "route": "sql", "answerable": true, "papers": ["PMC8876320", "PMC12567389", "PMC9103775"], "facts": ["0.274"]}
+{"id": "q06", "question": "Which starch film is the thinnest?", "group": "ranking", "route": "sql", "answerable": true, "papers": ["PMC10978958", "PMC8537083", "PMC8473391"], "facts": ["0.03"]}
+{"id": "q07", "question": "Which film has the highest water contact angle?", "group": "ranking", "route": "sql", "answerable": true, "papers": ["PMC13341072", "PMC6780724", "PMC8348297"], "facts": ["116.7"]}
+{"id": "q08", "question": "Which alginate film has the highest Young's modulus?", "group": "ranking", "route": "sql", "answerable": true, "papers": ["PMC11012425", "PMC6212942", "PMC9498775"], "facts": ["2056"]}
+{"id": "q09", "question": "How do I make an edible film from fruit or vegetable waste?", "group": "howto", "route": "search", "answerable": true, "papers": ["PMC10379064", "PMC11644364", "PMC11944656", "PMC11353624"], "facts": ["peel"]}
+{"id": "q10", "question": "How do I make a chitosan film with an essential oil?", "group": "howto", "route": "search", "answerable": true, "papers": ["PMC7465515", "PMC10178476", "PMC6780724"], "facts": ["acetic acid"]}
+{"id": "q11", "question": "How is an alginate film crosslinked with calcium chloride?", "group": "howto", "route": "search", "answerable": true, "papers": ["PMC10352291", "PMC11641490", "PMC13667132"], "facts": ["calcium"]}
+{"id": "q12", "question": "What plasticizer and how much is used in cassava starch films?", "group": "howto", "route": "search", "answerable": true, "papers": ["PMC11049105", "PMC11207420", "PMC11397879"], "facts": ["glycerol"]}
+{"id": "q13", "question": "How do I make a starch film reinforced with nanocellulose?", "group": "howto", "route": "search", "answerable": true, "papers": ["PMC8473391", "PMC11322552", "PMC11244225"], "facts": ["cellulose"]}
+{"id": "q14", "question": "How do I dissolve chitosan to make a film?", "group": "howto", "route": "search", "answerable": true, "papers": ["PMC10007391", "PMC10178476", "PMC10245066"], "facts": ["acetic acid"]}
+{"id": "q15", "question": "How do I make an antioxidant film with a plant extract?", "group": "howto", "route": "search", "answerable": true, "papers": ["PMC4174503", "PMC9834853", "PMC10007391"], "facts": ["extract"]}
+{"id": "q16", "question": "At what temperature and for how long are starch films dried?", "group": "howto", "route": "search", "answerable": true, "papers": ["PMC10245066", "PMC10379064", "PMC10379345"], "facts": ["°C"]}
+{"id": "q17", "question": "Why does adding glycerol make films more flexible?", "group": "why", "route": "explain", "answerable": true, "papers": [], "facts": ["hydrogen bond"]}
+{"id": "q18", "question": "Why does calcium crosslinking reduce how much alginate films dissolve in water?", "group": "why", "route": "explain", "answerable": true, "papers": [], "facts": ["crosslink"]}
+{"id": "q19", "question": "Why do essential oils lower the tensile strength of chitosan films?", "group": "why", "route": "explain", "answerable": true, "papers": [], "facts": []}
+{"id": "q20", "question": "Why do nanofillers make films stronger?", "group": "why", "route": "explain", "answerable": true, "papers": [], "facts": []}
+{"id": "q21", "question": "Why does more plasticizer raise water vapour permeability?", "group": "why", "route": "explain", "answerable": true, "papers": [], "facts": ["free volume"]}
+{"id": "q22", "question": "Why are chitosan films antimicrobial?", "group": "why", "route": "explain", "answerable": true, "papers": [], "facts": ["positive"]}
+{"id": "q23", "question": "Why does amylose content affect starch film strength?", "group": "why", "route": "explain", "answerable": true, "papers": [], "facts": ["amylose"]}
+{"id": "q24", "question": "Why do lipids make films more water-resistant?", "group": "why", "route": "explain", "answerable": true, "papers": [], "facts": ["hydrophobic"]}
+{"id": "q25", "question": "What materials does this project cover?", "group": "about", "route": "about", "answerable": true, "papers": [], "facts": ["starch", "chitosan", "alginate"]}
+{"id": "q26", "question": "Where does the data come from, and how many papers are there?", "group": "about", "route": "about", "answerable": true, "papers": [], "facts": ["300"]}
+{"id": "q27", "question": "How do you know the values are correct?", "group": "about", "route": "about", "answerable": true, "papers": [], "facts": ["93%"]}
+{"id": "q28", "question": "How do I make a polyhydroxybutyrate (PHB) film?", "group": "unanswerable", "route": "search", "answerable": false, "papers": [], "facts": []}
+{"id": "q29", "question": "Which polyethylene film has the highest tensile strength?", "group": "unanswerable", "route": "sql", "answerable": false, "papers": [], "facts": []}
+{"id": "q30", "question": "Which film is cheapest to produce?", "group": "unanswerable", "route": "search", "answerable": false, "papers": [], "facts": []}
+{"id": "q31", "question": "How do I make an extruded starch film?", "group": "unanswerable", "route": "search", "answerable": false, "papers": [], "facts": []}
+{"id": "q32", "question": "What is the best recipe for mycelium-based packaging?", "group": "unanswerable", "route": "search", "answerable": false, "papers": [], "facts": []}
+{"id": "q33", "question": "Which chitosan film is the strongest?", "group": "tricky", "route": "sql", "answerable": true, "papers": ["PMC8700973", "PMC9181465", "PMC6479888"], "facts": ["97.1"]}
+{"id": "q34", "question": "What is the WVP of potato starch films?", "group": "tricky", "route": "search", "answerable": true, "papers": ["PMC10978958", "PMC11244412", "PMC11970456"], "facts": []}
+{"id": "q35", "question": "How do I make a chitosen film with clove oil?", "group": "tricky", "route": "search", "answerable": true, "papers": ["PMC6780724", "PMC13610544"], "facts": ["clove"]}
+{"id": "q36", "question": "Which film is the most stretchy?", "group": "tricky", "route": "sql", "answerable": true, "papers": ["PMC6960636", "PMC11049105", "PMC10652363"], "facts": ["636"]}
+{"id": "q37", "question": "Which alginate film is strongest, and how is it made?", "group": "tricky", "route": "sql", "answerable": true, "papers": ["PMC11353624"], "facts": ["95.7"]}
+{"id": "q38", "question": "give me comparison of best 5 films from chitosan and compare their material properties with each other", "group": "multistep", "route": "sql", "answerable": true, "papers": ["PMC8700973", "PMC9181465", "PMC6479888", "PMC8037625", "PMC6024974"], "facts": ["97.1"]}
+{"id": "q39", "question": "give me comparison of best 5 films from alginate and compare their material properties with each other", "group": "multistep", "route": "sql", "answerable": true, "papers": ["PMC11353624", "PMC9736916", "PMC9500894", "PMC6212942", "PMC10742916"], "facts": ["95.7"]}

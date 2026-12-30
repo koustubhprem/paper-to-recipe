@@ -12,13 +12,14 @@ Paper to Recipe is a searchable library of recipes for bio-based packaging films
 - Every value is quoted from its paper, and every answer links to the papers it used.
 
 ## How accurate it is
-- The recipes were checked against 15 papers labelled by hand. On 6 papers held back for a final test, it found 96% of ingredients, 96% of steps and 94% of measured properties.
-- Values are as the authors reported them. Values that look wrong are flagged and left out of rankings. The flagging and wrong numbers are ofcourse not done completely, its a ongoing process whenever any wrong value is noticed its flagged.
+- The recipes were checked against 15 papers labelled by hand. On 6 papers held back for a final test, it found 93% of ingredients, 95% of steps and 94% of measured properties.
+- On a set of 39 test questions, 34 answers were fully correct and 5 partly correct, and all 5 questions outside its scope were correctly declined.
+- Values are as the authors reported them. Values that look wrong are found by a range check, a statistical outlier check and hand review, then flagged and left out of rankings. This catches gross unit and copying errors, not every error, and new flags are added as problems are found.
 
 ## What it cannot do
-- It does not cover other materials, such as gelatin or PLA, or films made by extrusion. 
-- It does not invent or recommend new recipes; it only reports what papers did. 
-- Units differ between papers, so values are compared only within the same unit. 
+- It covers films whose main material is starch, chitosan or alginate. Some of these films also contain other polymers, such as gelatin or PVA, but films based mainly on other materials, or made by extrusion, are not covered.
+- It does not invent or recommend new recipes; it only reports what papers did.
+- Units differ between papers. Thickness, tensile strength, elongation, water vapour permeability and water solubility are converted to one standard unit; other properties are compared only within the same unit.
 
 ## How to use it
 - Ask a question in plain English, such as "Which starch film stretches the most?"

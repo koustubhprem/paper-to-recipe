@@ -236,18 +236,28 @@ def browse_tab():
     rows = query(sql, params)
 
     # optional property column and sort; flagged values are not used for sorting
+        # optional property column and sort; converted values where the property has them, flagged values left out
     if prop != "(none)":
+        has_std = query("SELECT 1 FROM properties WHERE name = ? AND value_std IS NOT NULL LIMIT 1", (prop,))
+        col, unit_col = ("value_std", "unit_std") if has_std else ("value", "unit")
         values = {
-            r["pmcid"]: (r["value"], r["unit"])
-            for r in query("SELECT pmcid, value, unit FROM properties WHERE name = ? AND value IS NOT NULL AND flag IS NULL", (prop,))
+            r["pmcid"]: (r["v"], r["u"])
+            for r in query(
+                f"SELECT pmcid, {col} AS v, {unit_col} AS u FROM properties "
+                f"WHERE name = ? AND {col} IS NOT NULL AND flag IS NULL",
+                (prop,),
+            )
         }
         for r in rows:
             v = values.get(r["pmcid"])
             r[prop] = v[0] if v else None
             r["unit"] = v[1] if v else None
         rows.sort(key=lambda r: (r[prop] is None, -(r[prop] or 0) if order == "highest" else (r[prop] or 0)))
-        st.caption("Units can differ between papers; compare values only within the same unit.")
-
+        if has_std:
+            st.caption("Values are converted to one unit; papers whose unit could not be converted are listed last.")
+        else:
+            st.caption("Units can differ between papers; compare values only within the same unit.")
+            
     st.caption(f"{len(rows)} recipes")
     if not rows:
         return

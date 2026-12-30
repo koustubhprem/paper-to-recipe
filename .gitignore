@@ -227,3 +227,5 @@ pilot.txt
 .venv/
 .vscode/
 !data/units_table.csv
+!data/outlier_review.csv
+evals/runs/

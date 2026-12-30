@@ -1,0 +1,7 @@
+property,pmcid,value,z,decision,reason
+thickness,PMC9413046,0.0059,-3.9,flag,0.0059 mm (5.9 μm) is implausible for a cast film; the paper's unit is likely cm
+water_vapour_permeability,PMC9413046,6.59,,flag,6.59 g·m/(m²·h·mmHg) is about 10^5 times typical; the unit is likely wrong in the paper
+thickness,PMC11428693,1.3,3.5,flag,Table 4 is internally inconsistent: thickness is 10x surface density / density for every film
+water_solubility,PMC8876320,0.274,-7.2,keep,crosslinked film; low solubility is real
+water_solubility,PMC12567389,0.42,-6.5,keep,crosslinked film; low solubility is real
+water_vapour_permeability,PMC9834853,0.005093,-5.1,keep,matches Table 3 of the paper

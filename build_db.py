@@ -1,3 +1,4 @@
+import csv
 import json
 import re
 import sqlite3
@@ -161,6 +162,14 @@ UNIT_FIXES = {
 FLAGGED = {
     ("PMC9823535", "tensile_strength"): "398.64 MPa is implausible for an alginate film; likely a unit error in the paper",
 }
+
+# reviewed outliers from outlier_analysis.py: rows marked "flag" are left out of rankings
+REVIEW = Path("data/outlier_review.csv")
+if REVIEW.exists():
+    with REVIEW.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["decision"] == "flag":
+                FLAGGED[(row["pmcid"], row["property"])] = row["reason"]
 
 def clean_unit(unit):
     # one spelling per unit: unicode tidied, minus signs unified, placeholders to NULL

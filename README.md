@@ -65,6 +65,8 @@ PubMed Central XML
 
 ## Evaluation
 
+### Extraction
+
 A hand-labelled gold set of 15 papers (9 development, 6 test), graded with written rules.
 
 | blind test (6 held-out papers) | recall |
@@ -76,11 +78,52 @@ A hand-labelled gold set of 15 papers (9 development, 6 test), graded with writt
 
 Prompt rules were revised after the test run. Scores after that revision are higher but no longer blind, so the table above reports the blind run. The current prompt was then simplified into general principles and checked on development papers for regressions. Full grading rules and results are in [docs/results.md](docs/results.md).
 
+### Question answering
+
+39 test questions in `evals/questions.jsonl`, each with the expected route, the papers that should be found and key facts the answer should contain. Run with `eval_rag.py` against Gemini 3.1 Flash-Lite; `merge_runs.py` combines runs and keeps the newest good result per question.
+
+| group | questions | route correct | right papers found | key facts present |
+|---|---|---|---|---|
+| ranking | 8 | 100% | 100% | 100% |
+| how-to | 8 | 88% | 50% | 88% |
+| why | 8 | 100% | – | 67% |
+| about | 3 | 100% | – | 100% |
+| unanswerable | 5 | 100% | – | declined 5 of 5 |
+| tricky | 5 | 100% | 100% | 100% |
+| multi-step | 2 | 100% | 100% | 100% |
+| **all** | **39** | **97%** | **83%** | **90%** |
+
+Every answer was also checked by hand against the database and the papers:
+
+- **Correct (34 of 39):** answers the question, with right values and citations. This includes the 5 out-of-scope questions, which were correctly declined.
+- **Partly correct (5 of 39):** nothing stated is false, but the answer is incomplete or answers a nearby question.
+- **Wrong (0 of 39):** a false value, wrong paper or invented fact.
+
+| question | why it is partly correct |
+|---|---|
+| How do I make an edible film from fruit or vegetable waste? | Only one of three recipes uses waste; papers on banana peel, orange by-product and date pits were not found because they never use the word "waste" |
+| Why does calcium crosslinking reduce how much alginate films dissolve in water? | Right mechanism, but hedged as if the papers did not explain it |
+| Why does more plasticizer raise water vapour permeability? | Relies on one paper; other papers in the database explain that plasticizer increases chain mobility so water diffuses faster, but search did not retrieve them |
+| Why are chitosan films antimicrobial? | Says the papers do not explain the mechanism, but several do (positive amino groups bind the negatively charged bacterial membrane); search did not retrieve those passages |
+| Compare the best 5 chitosan films and their material properties | The comparison table mixes units and includes colour values (L*, a*, b*, ΔE) that cannot be compared across papers |
+
+The main weakness is retrieval on open-ended questions: keyword search misses papers that use different words for the same idea. Hybrid search is planned.
+
+```powershell
+uv run eval_rag.py
+uv run merge_runs.py
+```
+
 ## Data cleaning
 
 - **Units:** placeholders such as `dimensionless` or an empty string are stored as NULL; spelling variants are unified (`Mpa` → `MPa`, `µm` → `μm`). The original text is kept in `unit_raw`.
 - **Scale factors:** values reported under table headers such as "WVP × 10¹⁰" lost their superscript in parsing. These were checked by hand and their units restated with the usual sign (`UNIT_FIXES` in `build_db.py`).
-- **Doubtful values:** a value copied correctly but implausible, or reported differently in two places in the paper, is kept as written and flagged (`FLAGGED` in `build_db.py`). Flagged values are excluded from rankings and shown with a note.
+- **Doubtful values:** values are kept as written, but suspect ones are flagged and left out of rankings. Three checks find them:
+  1. **Range check:** values outside a physical range for the property (for example, thickness outside 0.001–5 mm) are flagged automatically.
+  2. **Outlier check:** `outlier_analysis.py` scores each value with a robust z-score (median and MAD of log values, per property and unit). Values with |z| > 3.5 are checked against the paper and marked `flag` or `keep` in `data/outlier_review.csv`. Genuine extremes, such as near-insoluble crosslinked films, are kept.
+  3. **Domain review:** values that look ordinary statistically but are implausible for the material (for example, 398.64 MPa for a pure alginate film) are flagged by hand in `FLAGGED` in `build_db.py`.
+
+  Each flag records its reason. These checks catch gross unit and copying errors, not every error.
 
 ## Project layout
 
@@ -95,8 +138,12 @@ Prompt rules were revised after the test run. Scores after that revision are hig
 | `agent.py` | the LangGraph agent joining the routes |
 | `app.py` | Streamlit app: Ask and Browse tabs |
 | `check_units.py` | lists units with a suspicious positive power of ten |
+| `outlier_analysis.py` | shortlists extreme values for review with a robust z-score |
+| `data/outlier_review.csv` | review decisions (flag or keep) with reasons |
+| `eval_rag.py` | runs the question-answering eval and scores each answer |
+| `merge_runs.py` | combines eval runs into one result per question |
 | `tests/` | schema tests |
-| `evals/` | gold labels and comparison sheets |
+| `evals/` | gold labels, comparison sheets and eval questions |
 | `docs/results.md` | evaluation details |
 
 ## Setup
@@ -145,7 +192,7 @@ uv run sql_query.py --property tensile_strength --polymer chitosan --order highe
 
 - Only the best film of each paper is stored, not every formulation.
 - Values are as reported by the authors. Some papers contradict themselves; those values are flagged where found, but not every error is caught.
-- Units differ between papers, especially for barrier properties, and are compared only within the same unit.
+- Units differ between papers. Five properties are converted to one standard unit; the rest are compared only within the same unit.
 - Search is keyword-based, so a synonym the paper does not use may be missed.
 - The citation check confirms that cited papers were retrieved, not that each fact matches its source exactly.
 - The gold set has one annotator, and the blind test covers 6 papers.
@@ -153,9 +200,9 @@ uv run sql_query.py --property tensile_strength --polymer chitosan --order highe
 
 ## Next
 
-- an evaluation set for the question answering, with scores for route, retrieval, facts and citations
 - embeddings and hybrid search
-- tracing of tokens, latency and cost per call
+- tracing of tokens, latency and cost per call (Langfuse)
+- review the remaining outlier candidates
 - follow-up questions in the app
 - more material families, starting with gelatin and pectin
 
